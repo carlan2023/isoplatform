@@ -4,7 +4,9 @@ import {
   PECB_COURSES_HREF,
   PECB_FEATURED_COURSES,
   PECB_INDIVIDUALS_URL,
+  PECB_STANDARDS,
   getPecbCourse,
+  pecbCoursesFor,
   pecbCourseListJsonLd,
   pecbCoursesByStandard,
   pecbCoursesForStandard,
@@ -28,7 +30,7 @@ describe("PECB course list", () => {
     );
     for (const course of PECB_COURSES) {
       expect(course.pecbUrl).toMatch(
-        /^https:\/\/pecb\.com\/en\/education-and-certification-for-individuals\/iso-(iec-)?\d+\/iso-(iec-)?\d+-(lead-auditor|lead-implementer|foundation)$/,
+        /^https:\/\/pecb\.com\/en\/education-and-certification-for-individuals\/iso-(iec-)?\d+\/iso-(iec-)?\d+-(lead-auditor|lead-implementer|lead-assessor|foundation)$/,
       );
       expect(course.pecbUrl.endsWith(`/${course.slug}`)).toBe(true);
     }
@@ -44,9 +46,33 @@ describe("PECB course list", () => {
     expect(text).not.toMatch(/\b(19|20)\d{2}\b/);
   });
 
+  it("covers the owner's standards with Foundation, Lead Implementer and Lead Auditor", () => {
+    expect(PECB_STANDARDS.map((item) => item.standard)).toEqual([
+      "ISO 9001",
+      "ISO 14001",
+      "ISO 45001",
+      "ISO 22000",
+      "ISO/IEC 27001",
+      "ISO/IEC 42001",
+      "ISO 13485",
+      "ISO/IEC 17025",
+    ]);
+    for (const standard of PECB_STANDARDS) {
+      expect(standard.pecbUrl).toBe(`${PECB_INDIVIDUALS_URL}/${standard.id}`);
+      const levels = pecbCoursesFor(standard.id).map((item) => item.level);
+      expect(levels, standard.id).toEqual(
+        standard.id === "iso-iec-17025"
+          ? ["Foundation", "Lead Implementer", "Lead Assessor"]
+          : ["Foundation", "Lead Implementer", "Lead Auditor"],
+      );
+    }
+    expect(PECB_COURSES).toHaveLength(24);
+    expect(getPecbCourse("iso-iec-17025-lead-auditor")).toBeUndefined();
+  });
+
   it("groups courses by standard in list order", () => {
     const groups = pecbCoursesByStandard();
-    expect(groups[0].standard).toBe("ISO 9001");
+    expect(groups[0].standard.standard).toBe("ISO 9001");
     expect(groups.flatMap((g) => g.courses)).toHaveLength(PECB_COURSES.length);
   });
 
@@ -60,7 +86,11 @@ describe("PECB course list", () => {
     expect(pecbCoursesForStandard("ISO 14001").map((c) => c.level)).toEqual([
       "Lead Auditor",
       "Lead Implementer",
+      "Foundation",
     ]);
+    expect(pecbLeadAuditorFor("ISO/IEC 17025:2017")?.slug).toBe(
+      "iso-iec-17025-lead-assessor",
+    );
     expect(pecbCoursesForStandard("PCI DSS")).toEqual([]);
     expect(pecbLeadAuditorFor(null)).toBeUndefined();
   });

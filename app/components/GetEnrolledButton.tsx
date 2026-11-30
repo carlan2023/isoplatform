@@ -17,11 +17,14 @@ export default function GetEnrolledButton({
   label = "Get enrolled",
   size = "sm",
   className = "",
+  ariaLabel,
 }: {
   course?: string;
   label?: string;
   size?: "sm" | "lg";
   className?: string;
+  /** Accessible name when several buttons share the same visible label. */
+  ariaLabel?: string;
 }) {
   const href = pecbEnrolHref(course);
 
@@ -47,7 +50,8 @@ export default function GetEnrolledButton({
     <Link
       href={href}
       onClick={onClick}
-      className={`relative z-10 inline-flex items-center justify-center gap-1.5 text-white rounded-md font-medium transition-colors hover:bg-teal-700 ${
+      aria-label={ariaLabel}
+      className={`relative z-10 inline-flex items-center justify-center gap-1.5 text-white rounded-md font-medium transition-colors hover:bg-teal-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600/30 ${
         size === "lg" ? "px-6 py-3" : "text-sm px-4 py-2"
       } ${className}`}
       style={{ backgroundColor: "#0d9488", fontFamily: "var(--font-geist-sans), sans-serif" }}

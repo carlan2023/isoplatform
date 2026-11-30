@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import Footer from "@/app/components/Footer";
 import GetEnrolledButton from "@/app/components/GetEnrolledButton";
-import { PecbCourseGrid } from "@/app/components/PecbCourseCards";
+import { PecbStandardCourseGroups } from "@/app/components/PecbCourseCards";
 import PecbEnrolSection from "@/app/components/PecbEnrolSection";
 import SiteNav from "@/app/components/SiteNav";
 import { IMG, OG_IMAGE } from "@/lib/media";
@@ -34,10 +34,10 @@ import {
   pecbPageJsonLd,
 } from "@/lib/pecb";
 import {
-  PECB_COURSES,
   PECB_COURSES_SECTION_ID,
   PECB_INDIVIDUALS_URL,
   pecbCourseListJsonLd,
+  pecbCoursesByStandard,
 } from "@/lib/pecb-courses";
 import { jsonLdHtml } from "@/lib/seo";
 import { CONTACT, SITE_NAME, abs } from "@/lib/site";
@@ -198,7 +198,7 @@ export default function PecbTrainingPage() {
           >
             {PECB_COURSES_LEAD}
           </p>
-          <PecbCourseGrid courses={PECB_COURSES} />
+          <PecbStandardCourseGroups groups={pecbCoursesByStandard()} />
           <p className="text-sm text-slate-500 mt-8" style={sans}>
             Looking for another PECB course? See the full{" "}
             <a

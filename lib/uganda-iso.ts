@@ -99,7 +99,7 @@ const pages: UgandaIsoPage[] = [
           "An institution is ready only when its own people can explain the processes, show the records and close the findings. Implementation is for organisations: we work with quality, environmental, health and safety, information-security or regulatory staff at your premises, or at a venue in Kampala. Training is for individuals, who enrol on " + pecbLink("PECB-certified training delivered by NAM QMS") + ". An in-house programme for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
           "NAM QMS is a PECB training partner. The " +
             pecbLink("PECB courses we deliver") +
-            " include Lead Auditor and Lead Implementer courses for ISO 9001, ISO 14001, ISO/IEC 27001, ISO 45001, ISO 13485 and ISO/IEC 42001, and an ISO 9001 Foundation course. Those courses are training for individuals, priced by quote. Implementation for an organisation is quoted after the free consultation.",
+            " include Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO/IEC 27001, ISO 45001, ISO 13485 and ISO/IEC 42001. Those courses are training for individuals, priced by quote. Implementation for an organisation is quoted after the free consultation.",
         ],
       },
       {

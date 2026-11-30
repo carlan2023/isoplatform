@@ -619,9 +619,10 @@ export default function HomePage() {
             className="text-sm text-slate-500 mt-8"
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
-            Lead Auditor and Lead Implementer courses for ISO 14001, ISO 45001,
-            ISO/IEC 27001, ISO 22000, ISO/IEC 42001 and ISO 13485 are also
-            available.{" "}
+            Foundation, Lead Implementer and Lead Auditor courses are also
+            available for ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001,
+            ISO/IEC 42001 and ISO 13485, with a Lead Assessor course for
+            ISO/IEC 17025.{" "}
             <Link
               href={PECB_COURSES_HREF}
               className="text-teal-700 font-medium underline underline-offset-2"

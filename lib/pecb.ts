@@ -92,7 +92,7 @@ export const PECB_FAQS = [
   },
   {
     q: "Which PECB courses can I enrol on?",
-    a: "ISO 9001 Lead Auditor, ISO 9001 Lead Implementer and ISO 9001 Foundation, plus Lead Auditor and Lead Implementer courses for ISO 14001, ISO 45001, ISO/IEC 27001, ISO 22000, ISO/IEC 42001 and ISO 13485. Each course card links to the official course page on pecb.com.",
+    a: "Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001, ISO/IEC 42001 and ISO 13485, and Foundation, Lead Implementer and Lead Assessor courses for ISO/IEC 17025. Each course links to its official page on pecb.com. For another standard, choose Other in the enrolment form.",
   },
   {
     q: "Can I take a PECB Lead Auditor course in Kampala?",
