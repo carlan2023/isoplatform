@@ -10,6 +10,8 @@
 //   HUBSPOT_APPLY_FORM_ID     /apply certification application. No form
 //                             exists for this yet; until the id is set, the
 //                             application is emailed and not sent to HubSpot.
+//   HUBSPOT_PECB_ENROL_FORM_ID  PECB "Get enrolled" requests. Defaults to the
+//                             consultation form above.
 //
 // Optional HUBSPOT_PRIVATE_APP_TOKEN sends the submission to the secure
 // endpoint. Without it the public Forms endpoint is used, which works for a
@@ -55,6 +57,11 @@ export function hubSpotConsultFormId(): string {
 
 export function hubSpotApplyFormId(): string | undefined {
   return optionalEnv("HUBSPOT_APPLY_FORM_ID");
+}
+
+/** PECB enrolment requests. Falls back to the consultation form. */
+export function hubSpotPecbEnrolFormId(): string {
+  return optionalEnv("HUBSPOT_PECB_ENROL_FORM_ID") ?? hubSpotConsultFormId();
 }
 
 export function hubSpotPrivateAppToken(): string | undefined {
