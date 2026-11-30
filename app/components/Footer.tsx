@@ -9,6 +9,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
+import { PECB_COURSES_HREF, pecbEnrolHref } from "@/lib/pecb-courses";
 import { SITE_NAME, LEGAL_NAME, CONTACT, SOCIALS } from "@/lib/site";
 import { UGANDA_ISO_PAGES } from "@/lib/uganda-iso";
 
@@ -18,12 +19,11 @@ const QUICK_LINKS = [
   { label: "For Businesses", href: "/iso-certification-consulting" },
   { label: "Free consultation", href: "/free-consultation" },
   { label: "Apply for Certification", href: "/apply" },
-  { label: "Lead Auditor Training", href: "/#training" },
-  { label: "Internal Audit Training", href: "/internal-audit-training" },
   { label: "PECB Training", href: PECB_TRAINING_PATH },
-  { label: "Upcoming Courses", href: "/#courses" },
+  { label: "PECB Courses", href: PECB_COURSES_HREF },
+  { label: "Get Enrolled", href: pecbEnrolHref() },
+  { label: "Internal Audit Training", href: "/internal-audit-training" },
   { label: "ISO 27001", href: "/certifications/iso-27001" },
-  { label: "Internal Auditor Courses", href: "/internal-auditor-courses" },
   { label: "Student Portal", href: "/login" },
 ];
 
@@ -58,7 +58,7 @@ export default function Footer() {
             */}
             <Link
               href="/"
-              aria-label={`${SITE_NAME} — home`}
+              aria-label={`${SITE_NAME} home`}
               className="mb-5 block w-full max-w-[17rem] rounded-xl bg-white p-2.5 shadow-sm sm:max-w-[22rem] sm:p-3"
             >
               <Image
@@ -73,8 +73,9 @@ export default function Footer() {
               />
             </Link>
             <p className="text-sm leading-relaxed max-w-sm mb-6" style={sans}>
-              ISO certification consulting and internationally recognised Lead
-              Auditor training for organisations across Uganda and East Africa.
+              ISO certification consulting for organisations across Uganda and
+              East Africa, and PECB-certified training delivered by NAM QMS, a
+              PECB training partner.
             </p>
             <ul className="space-y-3 text-sm" style={sans}>
               <li>

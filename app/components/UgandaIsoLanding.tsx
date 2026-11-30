@@ -8,8 +8,8 @@ import SiteNav from "@/app/components/SiteNav";
 import { ogImageMetadata } from "@/lib/media";
 import { jsonLdHtml } from "@/lib/seo";
 import { SITE_NAME, abs } from "@/lib/site";
+import { PECB_COURSES_HREF, pecbCoursesForStandard } from "@/lib/pecb-courses";
 import {
-  LEAD_AUDITOR_COURSE_PAGES,
   UGANDA_ISO_HUB_PATH,
   UGANDA_ISO_STANDARDS,
   ugandaIsoJsonLd,
@@ -20,32 +20,13 @@ const sans = { fontFamily: "var(--font-geist-sans), sans-serif" } as const;
 
 const LINK_MARKUP = /\[\[([^\]|]+)\|([^\]]+)\]\]/g;
 
-const FEE_LINK: Record<string, { href: string; label: string }> = {
-  [UGANDA_ISO_HUB_PATH]: {
-    href: "/#courses",
-    label: "Upcoming courses and fees",
-  },
-  "/iso-9001-certification-uganda": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso9001.path,
-    label: "ISO 9001 Lead Auditor fees",
-  },
-  "/iso-14001-certification-uganda": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso14001.path,
-    label: "ISO 14001 Lead Auditor fees",
-  },
-  "/iso-27001-certification-uganda": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso27001.path,
-    label: "ISO 27001 Lead Auditor fees",
-  },
-  "/iso-45001-certification-uganda": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso45001.path,
-    label: "ISO 45001 lead auditor course fees",
-  },
-  "/iso-13485-certification-uganda": {
-    href: "/internal-auditor-courses",
-    label: "Internal auditor course fees",
-  },
-};
+/** Link to the PECB courses for the standard on this page, or all of them. */
+function trainingLink(page: UgandaIsoPage): { href: string; label: string } | null {
+  if (page.kind === "hub") return { href: PECB_COURSES_HREF, label: "PECB training courses" };
+  return pecbCoursesForStandard(page.code).length > 0
+    ? { href: PECB_COURSES_HREF, label: `PECB ${page.code} training` }
+    : null;
+}
 
 export function ugandaIsoMetadata(page: UgandaIsoPage): Metadata {
   const title = `${page.metaTitle} | ${SITE_NAME}`;
@@ -113,7 +94,7 @@ function RichText({ text }: { text: string }) {
 
 export default function UgandaIsoLanding({ page }: { page: UgandaIsoPage }) {
   const ld = ugandaIsoJsonLd(page);
-  const fee = FEE_LINK[page.path];
+  const training = trainingLink(page);
   const related = UGANDA_ISO_STANDARDS.filter((item) => item.path !== page.path);
 
   return (
@@ -200,13 +181,13 @@ export default function UgandaIsoLanding({ page }: { page: UgandaIsoPage }) {
               >
                 Implementation for organisations
               </Link>
-              {fee && (
+              {training && (
                 <Link
-                  href={fee.href}
+                  href={training.href}
                   className="text-slate-600 text-sm underline underline-offset-4"
                   style={sans}
                 >
-                  {fee.label}
+                  {training.label}
                 </Link>
               )}
             </div>

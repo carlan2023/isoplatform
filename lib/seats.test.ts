@@ -18,11 +18,7 @@ describe("formatSeatsRemaining", () => {
 });
 
 describe("seats remaining display", () => {
-  const pages = [
-    "app/enroll/[id]/page.tsx",
-    "app/courses/[id]/page.tsx",
-    "app/page.tsx",
-  ];
+  const pages = ["app/enroll/[id]/page.tsx", "app/courses/[id]/page.tsx"];
 
   it("uses the remaining-only label on every public seats display", () => {
     for (const page of pages) {
@@ -31,5 +27,9 @@ describe("seats remaining display", () => {
       expect(source).not.toMatch(/\$\{seatsLeft\} of \$\{course\.seats_total\}/);
       expect(source).not.toMatch(/out of/);
     }
+  });
+
+  it("no longer lists dated cohorts with seats on the homepage", () => {
+    expect(readFileSync("app/page.tsx", "utf8")).not.toContain("seats_total");
   });
 });

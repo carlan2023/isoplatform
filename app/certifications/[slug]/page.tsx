@@ -19,36 +19,26 @@ import {
   allStandardSlugs,
   type Standard,
 } from "@/lib/standards";
-import { courseSlug } from "@/lib/course-slug";
 import { jsonLdHtml } from "@/lib/seo";
-import {
-  LEAD_AUDITOR_COURSE_PAGES,
-  ugandaIsoPageForStandardSlug,
-} from "@/lib/uganda-iso";
+import { PECB_TRAINING_PATH } from "@/lib/pecb";
+import { pecbEnrolHref, pecbLeadAuditorFor } from "@/lib/pecb-courses";
+import { ugandaIsoPageForStandardSlug } from "@/lib/uganda-iso";
 
-/** Open courses. Training is for individuals; these pages are not that course. */
-const INDIVIDUAL_COURSES: Record<string, { href: string; label: string }> = {
-  "iso-9001": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso9001.path,
-    label: `${LEAD_AUDITOR_COURSE_PAGES.iso9001.title} course`,
-  },
-  "iso-14001": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso14001.path,
-    label: `${LEAD_AUDITOR_COURSE_PAGES.iso14001.title} course`,
-  },
-  "iso-27001": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso27001.path,
-    label: `${LEAD_AUDITOR_COURSE_PAGES.iso27001.title} course`,
-  },
-  "iso-45001": {
-    href: LEAD_AUDITOR_COURSE_PAGES.iso45001.path,
-    label: `${LEAD_AUDITOR_COURSE_PAGES.iso45001.title} course`,
-  },
-  "iso-22000": {
-    href: `/courses/${courseSlug("ISO 22000: Lead Auditor")}`,
-    label: "ISO 22000 Lead Auditor course",
-  },
-};
+/** PECB Lead Auditor course per standard. Training is for individuals; these pages are not that course. */
+const INDIVIDUAL_COURSES: Record<string, { href: string; label: string }> =
+  Object.fromEntries(
+    STANDARDS.flatMap((standard) => {
+      const course = pecbLeadAuditorFor(standard.code);
+      return course
+        ? [
+            [
+              standard.slug,
+              { href: pecbEnrolHref(course.slug), label: `PECB ${course.title} course` },
+            ],
+          ]
+        : [];
+    }),
+  );
 
 export const revalidate = 3600;
 
@@ -103,7 +93,7 @@ export default async function CertificationPage({
   const serviceLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: `${standard.code} — ${standard.name}`,
+    name: `${standard.code}: ${standard.name}`,
     serviceType: `${standard.code} certification consulting`,
     provider: {
       "@type": "Organization",
@@ -256,7 +246,18 @@ export default async function CertificationPage({
                   .
                 </>
               ) : (
-                " Training is for individuals and is booked on each course page."
+                <>
+                  {" "}
+                  Training is for individuals:{" "}
+                  <Link
+                    href={PECB_TRAINING_PATH}
+                    className="font-medium underline underline-offset-2"
+                    style={{ color: "#0f766e" }}
+                  >
+                    PECB-certified training delivered by NAM QMS
+                  </Link>
+                  .
+                </>
               )}
             </p>
             {ugandaGuide && (
@@ -330,7 +331,7 @@ export default async function CertificationPage({
             className="text-slate-500 mb-12 max-w-2xl"
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
-            A complete engagement — from the first gap analysis to keeping you
+            A complete engagement, from the first gap analysis to keeping you
             compliant year after year.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -405,7 +406,7 @@ export default async function CertificationPage({
               className="text-slate-500 leading-relaxed mb-8"
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
-              Every engagement is fixed-scope — no open-ended billing. Because
+              Every engagement is fixed-scope, with no open-ended billing. Because
               cost depends on your size, systems and current maturity, we
               prepare a tailored quotation from your application. Apply online
               and we&apos;ll get back to you within 24 hours.
@@ -414,7 +415,7 @@ export default async function CertificationPage({
               {[
                 "Accredited consultants and practising auditors",
                 "Case studies from real East African industry",
-                "Fixed-scope proposals — no open-ended billing",
+                "Fixed-scope proposals, no open-ended billing",
               ].map((point) => (
                 <div key={point} className="flex items-center gap-3">
                   <Award size={16} className="text-teal-600 shrink-0" />
@@ -494,7 +495,7 @@ export default async function CertificationPage({
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-4xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-12">
-            {standard.code} — frequently asked questions
+            {standard.code}: frequently asked questions
           </h2>
           <div className="space-y-4">
             {standard.faqs.map((f) => (

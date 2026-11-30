@@ -21,10 +21,10 @@ import { IMG } from "@/lib/media";
 const TITLE =
   "Internal Audit Implementation for Organisations | NAM QMS";
 const DESCRIPTION =
-  "Internal audit implementation for organisations in Uganda is quoted by NAM QMS. Individuals enrol on the internal auditor course.";
+  "Internal audit implementation for organisations in Uganda is quoted by NAM QMS. Individuals enrol on PECB-certified training delivered by NAM QMS.";
 
 const QUOTE_MAILTO = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
-  "Internal Audit Training – Quote Request",
+  "Internal Audit Training: Quote Request",
 )}`;
 const WHATSAPP_QUOTE = `${CONTACT.whatsapp}?text=${encodeURIComponent(
   "Hi NAM QMS, we'd like a quote for Internal Audit training for our team",
@@ -150,18 +150,18 @@ const FAQS: { q: string; a: ReactNode; text: string }[] = [
   },
   {
     q: "How much does it cost and how long is it?",
-    text: "Implementation for an organisation is quoted. It depends on the standard, the number of staff and the format. The published course for individuals is a separate page.",
+    text: "Implementation for an organisation is quoted. It depends on the standard, the number of staff and the format. Training for individuals is PECB-certified training delivered by NAM QMS, on the PECB training page.",
     a: (
       <>
         Implementation for an organisation is quoted. It depends on the
-        standard, the number of staff and the format. Training is for
-        individuals on the{" "}
+        standard, the number of staff and the format. Training for
+        individuals is{" "}
         <Link
-          href="/internal-auditor-courses"
+          href={PECB_TRAINING_PATH}
           className="font-medium underline underline-offset-2"
           style={{ color: "#0f766e" }}
         >
-          internal auditor course
+          PECB-certified training delivered by NAM QMS
         </Link>
         .
       </>
@@ -206,11 +206,11 @@ function QuoteButton({ className = "" }: { className?: string }) {
 function EnrollTeamLink({ onDark = false }: { onDark?: boolean }) {
   return (
     <Link
-      href="/internal-auditor-courses"
+      href={PECB_TRAINING_PATH}
       className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:opacity-80"
       style={{ ...sans, color: onDark ? "#ccfbf1" : "#0f766e" }}
     >
-      Course for individuals <ArrowRight size={14} aria-hidden="true" />
+      PECB training for individuals <ArrowRight size={14} aria-hidden="true" />
     </Link>
   );
 }
@@ -325,7 +325,8 @@ export default function InternalAuditTrainingPage() {
               This page is for organisations building an internal audit
               programme as part of certification readiness. NAM QMS quotes the
               work for your sites and your standards. Training is for
-              individuals, who enrol on the internal auditor course.
+              individuals, who enrol on PECB-certified training delivered by
+              NAM QMS.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <QuoteButton />
@@ -459,15 +460,16 @@ export default function InternalAuditTrainingPage() {
             , including medical devices.
           </p>
           <p className="text-sm text-slate-500 mt-3" style={sans}>
-            PECB courses are a separate programme. NAM QMS is a PECB partner.{" "}
+            Training for individuals is a separate programme. NAM QMS is a PECB
+            training partner and delivers{" "}
             <Link
               href={PECB_TRAINING_PATH}
               className="font-medium underline underline-offset-2"
               style={{ color: "#0f766e" }}
             >
-              PECB training
-            </Link>{" "}
-            is by quote.
+              PECB-certified training
+            </Link>
+            , priced by quote.
           </p>
         </div>
       </section>

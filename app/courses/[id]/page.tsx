@@ -26,6 +26,10 @@ import { presentCourseCopy } from "@/lib/copy";
 import { ogImageMetadata } from "@/lib/media";
 import { courseJsonLd, jsonLdHtml } from "@/lib/seo";
 import InstructorContact from "@/app/components/InstructorContact";
+import GetEnrolledButton from "@/app/components/GetEnrolledButton";
+import { PecbCourseCard } from "@/app/components/PecbCourseCards";
+import { PECB_COURSES_HREF, pecbCoursesForStandard } from "@/lib/pecb-courses";
+import { showTrainingPrices } from "@/lib/training-display";
 import {
   INDIVIDUAL_PRICE,
   TEAM_PRICE,
@@ -101,15 +105,32 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
+  const path = coursePath(course);
+  if (!showTrainingPrices()) {
+    const standard = course.standard ?? "ISO";
+    const title = `${course.title}: PECB Training in Uganda`;
+    const description = `PECB-certified ${standard} training delivered by NAM QMS, a PECB training partner, in Kampala and live online. Get enrolled and we will confirm dates and a quote.`;
+    return {
+      title,
+      description,
+      alternates: { canonical: path },
+      openGraph: {
+        title: `${title} | ${SITE_NAME}`,
+        description,
+        url: abs(path),
+        siteName: SITE_NAME,
+        type: "website",
+        images: [ogImageMetadata],
+      },
+    };
+  }
   const iso22000 = isIso22000Course(course);
   const title = iso22000
-    ? `${course.title} — ISO 22000 training in Kampala for individuals`
-    : `${course.title} — ${course.standard ?? "ISO"} Lead Auditor Training`;
+    ? `${course.title}: ISO 22000 training in Kampala for individuals`
+    : `${course.title}: ${course.standard ?? "ISO"} Lead Auditor Training`;
   const description = iso22000
     ? `ISO 22000 training in Kampala for individuals. ${course.description ?? ""}`.trim()
-    : (course.description ??
-      `${course.title}: internationally recognised ISO Lead Auditor training in East Africa.`);
-  const path = coursePath(course);
+    : (course.description ?? `${course.title}: ISO Lead Auditor training in East Africa.`);
   return {
     // The root layout's title template appends "| NAM QMS".
     title,
@@ -137,6 +158,7 @@ export default async function CoursePage({
   const [course] = await withCurrentCohortSeats([found]);
   // Legacy /courses/<uuid> links: send visitors and Google to the slug URL.
   if (isUuid(id)) permanentRedirect(coursePath(course));
+  if (!showTrainingPrices()) return <PecbCourseView course={course} />;
 
   const seatsLeft = course.seats_total - (course.seats_taken || 0);
   const organisationGuide = ugandaIsoPageForCourse(course);
@@ -351,6 +373,119 @@ export default async function CoursePage({
                 or in full via Mobile Money
               </div>
             </div>
+          </div>
+
+          <div className="mt-6">
+            <InstructorContact courseTitle={course.title} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const sans = { fontFamily: "var(--font-geist-sans), sans-serif" } as const;
+
+/** Public view while fees are hidden: the matching PECB courses, no checkout. */
+function PecbCourseView({ course }: { course: Course }) {
+  const organisationGuide = ugandaIsoPageForCourse(course);
+  const pecbCourses = pecbCoursesForStandard(
+    `${course.standard ?? ""} ${course.title}`,
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-40">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/nam-qms-logo.png"
+              alt="NAM Quality Management Systems"
+              width={1280}
+              height={586}
+              priority
+              className="h-10 w-auto"
+            />
+          </Link>
+          <Link
+            href={PECB_COURSES_HREF}
+            className="text-sm text-slate-500 hover:text-teal-600 transition-colors flex items-center gap-1"
+            style={sans}
+          >
+            <ArrowLeft size={14} /> All PECB courses
+          </Link>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-10">
+        <div className="md:col-span-2">
+          {course.standard && (
+            <div
+              className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full border mb-4"
+              style={{
+                backgroundColor: "#f0fdfa",
+                borderColor: "#99f6e4",
+                color: "#0f766e",
+                ...sans,
+              }}
+            >
+              {course.standard}
+            </div>
+          )}
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            {course.title}
+          </h1>
+          <p className="text-slate-600 leading-relaxed mb-4" style={sans}>
+            NAM QMS now delivers this training as PECB-certified training. NAM
+            QMS is a PECB training partner. Choose the matching PECB course
+            below and get enrolled. We will confirm the next dates, the format
+            and a quote. Exams and certification are run by PECB.
+          </p>
+          <p className="text-sm text-slate-600 leading-relaxed mb-8" style={sans}>
+            Training on this page is for individuals. Implementation is for
+            organisations:{" "}
+            <Link
+              href={organisationGuide.path}
+              className="font-medium underline underline-offset-2"
+              style={{ color: "#0f766e" }}
+            >
+              {organisationGuide.courseLinkLabel}
+            </Link>
+            .
+          </p>
+
+          {pecbCourses.length > 0 ? (
+            <div className="grid sm:grid-cols-2 gap-6">
+              {pecbCourses.map((item) => (
+                <PecbCourseCard key={item.slug} course={item} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-600" style={sans}>
+              See the{" "}
+              <Link
+                href={PECB_COURSES_HREF}
+                className="font-medium underline underline-offset-2"
+                style={{ color: "#0f766e" }}
+              >
+                PECB courses delivered by NAM QMS
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+
+        <div>
+          <div className="bg-white border border-slate-200 rounded-xl p-6 sticky top-24">
+            <h2 className="font-bold text-slate-900 mb-2">Get enrolled</h2>
+            <p className="text-sm text-slate-500 mb-5" style={sans}>
+              Send an enrolment request for the PECB course. Pricing is by
+              quote.
+            </p>
+            <GetEnrolledButton
+              course={pecbCourses.find((item) => item.level === "Lead Auditor")?.slug}
+              className="w-full"
+            />
           </div>
 
           <div className="mt-6">

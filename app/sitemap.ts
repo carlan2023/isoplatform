@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: abs(PECB_TRAINING_PATH),
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.9,
     },
     // Per-standard certification landing pages (ISO 27001, 27701, PCI DSS…).
     ...STANDARDS.map((s) => ({

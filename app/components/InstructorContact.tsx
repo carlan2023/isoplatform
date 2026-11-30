@@ -49,7 +49,7 @@ export default function InstructorContact({
         className="text-sm text-slate-500 mb-4"
         style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
       >
-        Talk to the instructor directly — we usually reply within a few hours.
+        Talk to the instructor directly. We usually reply within a few hours.
       </p>
       <div className="space-y-2.5">
         {channels.map((c) => (

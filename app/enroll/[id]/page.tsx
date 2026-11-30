@@ -12,6 +12,9 @@ import InstructorContact from "@/app/components/InstructorContact";
 import { advertisedCourseStart, formatClassDate } from "@/lib/schedule";
 import { presentCourseCopy } from "@/lib/copy";
 import { enrollPageMetadata } from "@/lib/seo";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { pecbEnrolHref, pecbLeadAuditorFor } from "@/lib/pecb-courses";
+import { showTrainingPrices } from "@/lib/training-display";
 import {
   INDIVIDUAL_PRICE,
   TEAM_PRICE,
@@ -35,6 +38,21 @@ const loadCourse = cache(async (id: string) => {
   const [course] = (await withCurrentCohortSeats([found])).map(presentCourseCopy);
   return course;
 });
+
+/**
+ * While fees are hidden, only signed-in learners (for example finishing a
+ * pending payment from the dashboard) see this checkout. Everyone else is
+ * sent to the PECB enrolment form.
+ */
+async function isSignedIn(): Promise<boolean> {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase.auth.getUser();
+    return Boolean(data.user);
+  } catch {
+    return false;
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -61,6 +79,13 @@ export default async function EnrollPage({
   const { id } = await params;
   const course = await loadCourse(id);
   if (!course) redirect("/");
+  if (!showTrainingPrices() && !(await isSignedIn())) {
+    redirect(
+      pecbEnrolHref(
+        pecbLeadAuditorFor(`${course.standard ?? ""} ${course.title}`)?.slug,
+      ),
+    );
+  }
 
   const seatsLeft = course.seats_total - (course.seats_taken || 0);
   // Same date the homepage and course page advertise, including a roll-forward

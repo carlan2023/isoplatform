@@ -36,6 +36,8 @@ describe("distinct search intent", () => {
     expect(page).toMatch(/Training is for individuals/);
     expect(page).toContain('canonical: path');
     expect(page).toContain("INDIVIDUAL_COURSES");
+    expect(page).toContain("pecbLeadAuditorFor");
+    expect(page).not.toContain("/courses/");
     expect(page).toContain("ugandaGuide.path");
   });
 
@@ -46,10 +48,13 @@ describe("distinct search intent", () => {
       "Internal audit implementation for organisations",
     );
     expect(organisation).toContain('canonical: "/internal-audit-training"');
-    expect(organisation).toContain('href="/internal-auditor-courses"');
+    expect(organisation).toContain("href={PECB_TRAINING_PATH}");
+    expect(organisation).not.toContain('href="/internal-auditor-courses"');
     expect(organisation).toMatch(/Implementation for an organisation is quoted/);
     expect(organisation).not.toMatch(/UGX\s*[0-9]/);
     expect(course).toContain("Internal Auditor Course for Individuals");
+    expect(course).toContain("showTrainingPrices()");
+    expect(course).toContain("Auditor training for individuals");
     expect(course).toContain('href="/internal-audit-training"');
     expect(course).toMatch(/Training is for individuals/);
     expect(course).toContain("INTERNAL_AUDITOR_PRICE");
