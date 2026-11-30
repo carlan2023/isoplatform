@@ -10,30 +10,40 @@ import {
   Users,
 } from "lucide-react";
 import Footer from "@/app/components/Footer";
+import GetEnrolledButton from "@/app/components/GetEnrolledButton";
+import { PecbCourseGrid } from "@/app/components/PecbCourseCards";
+import PecbEnrolSection from "@/app/components/PecbEnrolSection";
 import SiteNav from "@/app/components/SiteNav";
 import { IMG, OG_IMAGE } from "@/lib/media";
 import {
   PECB_AUDIENCE,
+  PECB_COURSES_HEADING,
+  PECB_COURSES_LEAD,
+  PECB_ENROL_HEADING,
   PECB_FAQS,
   PECB_HEADING,
   PECB_INCLUDED,
   PECB_INTRO,
   PECB_META_DESCRIPTION,
   PECB_META_TITLE,
+  PECB_PARTNER_SINCE,
   PECB_QUOTE_LEAD,
   PECB_STEPS,
   PECB_TRADEMARK_NOTICE,
   PECB_TRAINING_PATH,
   pecbPageJsonLd,
 } from "@/lib/pecb";
+import {
+  PECB_COURSES,
+  PECB_COURSES_SECTION_ID,
+  PECB_INDIVIDUALS_URL,
+  pecbCourseListJsonLd,
+} from "@/lib/pecb-courses";
 import { jsonLdHtml } from "@/lib/seo";
 import { CONTACT, SITE_NAME, abs } from "@/lib/site";
 
-const QUOTE_MAILTO = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
-  "PECB Training – Quote Request",
-)}`;
-const WHATSAPP_QUOTE = `${CONTACT.whatsapp}?text=${encodeURIComponent(
-  "Hi NAM QMS, we'd like a quote for PECB training",
+const WHATSAPP_ENROL = `${CONTACT.whatsapp}?text=${encodeURIComponent(
+  "Hi NAM QMS, I'd like to enrol on a PECB course",
 )}`;
 
 const sans = { fontFamily: "system-ui, sans-serif" } as const;
@@ -67,40 +77,29 @@ export const metadata: Metadata = {
   },
 };
 
-function QuoteButton({ className = "" }: { className?: string }) {
+function WhatsAppButton() {
   return (
     <a
-      href={QUOTE_MAILTO}
-      className={`inline-flex items-center justify-center gap-2 text-white px-6 py-3 rounded-md font-medium transition-colors hover:bg-teal-700 ${className}`}
-      style={{ backgroundColor: "#0d9488", ...sans }}
-    >
-      Request a quote <ArrowRight size={16} aria-hidden="true" />
-    </a>
-  );
-}
-
-function WhatsAppButton({ onDark = false }: { onDark?: boolean }) {
-  return (
-    <a
-      href={WHATSAPP_QUOTE}
+      href={WHATSAPP_ENROL}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md font-medium border transition-colors"
       style={{
         ...sans,
-        borderColor: onDark ? "#ccfbf1" : "#0f766e",
-        color: onDark ? "#ccfbf1" : "#0f766e",
+        borderColor: "#0f766e",
+        color: "#0f766e",
         backgroundColor: "transparent",
       }}
     >
       <MessageCircle size={16} aria-hidden="true" />
-      Request a quote on WhatsApp
+      Ask on WhatsApp
     </a>
   );
 }
 
 export default function PecbTrainingPage() {
   const { service, faq, breadcrumb } = pecbPageJsonLd();
+  const courseList = pecbCourseListJsonLd();
 
   return (
     <main
@@ -119,6 +118,10 @@ export default function PecbTrainingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(courseList) }}
+      />
 
       <SiteNav />
 
@@ -129,19 +132,29 @@ export default function PecbTrainingPage() {
               className="text-sm font-medium mb-4"
               style={{ color: "#0f766e", ...sans }}
             >
-              PECB partner · Authorized Training Reseller
+              PECB training partner · Authorized Training Reseller
             </p>
             <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-slate-900">
               {PECB_HEADING}
             </h1>
             <p
-              className="text-slate-600 text-lg leading-relaxed mb-8"
+              className="text-slate-600 text-lg leading-relaxed mb-4"
               style={sans}
             >
               {PECB_INTRO}
             </p>
+            <p className="text-sm text-slate-600 mb-8" style={sans}>
+              {PECB_PARTNER_SINCE}
+            </p>
             <div className="flex flex-wrap items-center gap-4">
-              <QuoteButton />
+              <GetEnrolledButton size="lg" />
+              <a
+                href={`#${PECB_COURSES_SECTION_ID}`}
+                className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:opacity-80"
+                style={{ ...sans, color: "#0f766e" }}
+              >
+                View PECB courses <ArrowRight size={14} aria-hidden="true" />
+              </a>
               <WhatsAppButton />
             </div>
           </div>
@@ -165,13 +178,44 @@ export default function PecbTrainingPage() {
             className="text-sm md:text-base leading-relaxed"
             style={{ color: "#ccfbf1", ...sans }}
           >
-            PECB partner · Classroom in Kampala and live online · Pricing by
-            quote
+            PECB training partner · Classroom in Kampala and live online ·
+            Pricing by quote
           </p>
         </div>
       </section>
 
-      <section className="bg-white border-b border-slate-100">
+      <section
+        id={PECB_COURSES_SECTION_ID}
+        className="scroll-mt-24 bg-white border-b border-slate-100"
+      >
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">
+            {PECB_COURSES_HEADING}
+          </h2>
+          <p
+            className="text-slate-600 leading-relaxed max-w-3xl mb-10"
+            style={sans}
+          >
+            {PECB_COURSES_LEAD}
+          </p>
+          <PecbCourseGrid courses={PECB_COURSES} />
+          <p className="text-sm text-slate-500 mt-8" style={sans}>
+            Looking for another PECB course? See the full{" "}
+            <a
+              href={PECB_INDIVIDUALS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-2"
+              style={{ color: "#0f766e" }}
+            >
+              PECB course catalogue
+            </a>{" "}
+            and name it in your enrolment request.
+          </p>
+        </div>
+      </section>
+
+      <section className="border-b border-slate-100" style={{ backgroundColor: "#f8fafc" }}>
         <div className="max-w-6xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-10">
             What&apos;s included
@@ -200,10 +244,7 @@ export default function PecbTrainingPage() {
         </div>
       </section>
 
-      <section
-        className="border-b border-slate-100"
-        style={{ backgroundColor: "#f8fafc" }}
-      >
+      <section className="bg-white border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-10">
             How it works
@@ -233,7 +274,10 @@ export default function PecbTrainingPage() {
         </div>
       </section>
 
-      <section className="bg-white border-b border-slate-100">
+      <section
+        className="border-b border-slate-100"
+        style={{ backgroundColor: "#f8fafc" }}
+      >
         <div className="max-w-6xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-10">
             Who it&apos;s for
@@ -270,6 +314,8 @@ export default function PecbTrainingPage() {
         </div>
       </section>
 
+      <PecbEnrolSection heading={PECB_ENROL_HEADING} lead={PECB_QUOTE_LEAD} />
+
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-3xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-10">
@@ -300,52 +346,6 @@ export default function PecbTrainingPage() {
               </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section
-        id="quote"
-        style={{
-          backgroundColor: "#0f172a",
-          borderTop: "4px solid #d4a017",
-        }}
-      >
-        <div className="max-w-3xl mx-auto px-6 py-20 text-center">
-          <h2
-            className="text-3xl md:text-4xl font-bold leading-tight mb-4"
-            style={{ color: "#ccfbf1" }}
-          >
-            Request a quote
-          </h2>
-          <p
-            className="text-base leading-relaxed mb-8"
-            style={{ color: "#ccfbf1", ...sans }}
-          >
-            {PECB_QUOTE_LEAD}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <QuoteButton />
-            <WhatsAppButton onDark />
-          </div>
-          <p className="mt-8 text-sm" style={{ color: "#ccfbf1", ...sans }}>
-            <a
-              href={QUOTE_MAILTO}
-              className="underline underline-offset-4 hover:opacity-80"
-            >
-              {CONTACT.email}
-            </a>
-            {" · "}
-            <a
-              href={WHATSAPP_QUOTE}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:opacity-80"
-            >
-              {CONTACT.phoneDisplay}
-            </a>
-            {" · "}
-            {CONTACT.location}
-          </p>
         </div>
       </section>
 
