@@ -11,6 +11,16 @@ import {
 } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
+import {
+  ErrorSummary,
+  FieldError,
+  FormAlert,
+  RequiredMark,
+  Select,
+  SubmitButton,
+  controlClass,
+  focusLater,
+} from "@/app/components/form-kit";
 // Type-only imports: lib/application pulls in the Resend SDK, so its runtime
 // values (option lists) arrive as props from the server page instead.
 import type { ApplicationOptions } from "@/lib/application";
@@ -122,6 +132,40 @@ const FIELD_ORDER: (keyof FormState)[] = [
   "consent",
 ];
 
+/** Field names as shown in the error summary. */
+const LABELS: Record<keyof FormState, string> = {
+  fullName: "Full name",
+  jobTitle: "Job title",
+  email: "Work email",
+  phone: "Phone / WhatsApp",
+  legalName: "Registered (legal) name",
+  tradingName: "Trading name",
+  address: "Physical address",
+  city: "City / town",
+  country: "Country",
+  website: "Website",
+  industry: "Industry / sector",
+  registrationNumber: "TIN / company registration no.",
+  standards: "Standards requested",
+  otherStandard: "Other standard(s)",
+  scope: "Proposed scope of certification",
+  siteCount: "Number of sites / locations",
+  siteAddresses: "Addresses of other sites",
+  outsourcedProcesses: "Outsourced processes",
+  totalEmployees: "Total employees",
+  fullTimeEmployees: "Full-time employees",
+  partTimeEmployees: "Part-time / temporary",
+  shifts: "Number of shifts",
+  serviceNeeded: "Service needed",
+  certificationType: "Certification type",
+  currentStatus: "Current management system status",
+  currentCertificationBody: "Existing certification body",
+  targetDate: "Target certification date",
+  referralSource: "How did you hear about us?",
+  notes: "Additional notes",
+  consent: "Consent",
+};
+
 const HONEYPOT_FIELD = "website_url_confirm";
 const DRAFT_KEY = "nam-iso-application-draft-v1";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
@@ -224,10 +268,7 @@ function clientValidate(f: FormState): Errors {
 // Presentational helpers
 // ---------------------------------------------------------------------------
 
-const inputClass = (invalid: boolean) =>
-  `w-full border rounded-lg px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 ${
-    invalid ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-teal-500"
-  }`;
+const inputClass = (invalid: boolean) => controlClass(invalid);
 
 function FieldShell({
   name,
@@ -250,30 +291,19 @@ function FieldShell({
     <div className={wide ? "sm:col-span-2" : undefined}>
       <label
         htmlFor={fieldId(name)}
-        className="block text-sm font-medium text-slate-700 mb-1.5"
+        className="block text-sm font-medium text-slate-800 mb-1.5"
         style={sans}
       >
         {label}
-        {required ? (
-          <span className="text-teal-700" aria-hidden="true">
-            {" "}
-            *
-          </span>
-        ) : (
-          <span className="text-slate-400 font-normal"> (optional)</span>
-        )}
+        <RequiredMark required={required} />
       </label>
       {children}
       {hint && !error && (
-        <p id={`${fieldId(name)}-hint`} className="mt-1 text-xs text-slate-500" style={sans}>
+        <p id={`${fieldId(name)}-hint`} className="mt-1.5 text-xs text-slate-500" style={sans}>
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId(name)} className="mt-1 text-xs text-red-600" style={sans}>
-          {error}
-        </p>
-      )}
+      <FieldError id={fieldId(name)}>{error}</FieldError>
     </div>
   );
 }
@@ -347,6 +377,8 @@ function ApplicationFormInner({
   const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [banner, setBanner] = useState<{ message: string; network?: boolean } | null>(null);
+  const [showSummary, setShowSummary] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<SuccessState | null>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
@@ -359,10 +391,7 @@ function ApplicationFormInner({
 
   // Move focus to the success panel once it appears.
   useEffect(() => {
-    if (success) {
-      successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      successRef.current?.focus({ preventScroll: true });
-    }
+    if (success) focusLater(() => successRef.current);
   }, [success]);
 
   const clearError = (name: keyof FormState) => {
@@ -373,8 +402,18 @@ function ApplicationFormInner({
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     const name = e.target.name as TextField;
-    setForm((prev) => ({ ...prev, [name]: e.target.value }));
-    clearError(name);
+    const next = { ...form, [name]: e.target.value };
+    setForm(next);
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: clientValidate(next)[name] }));
+  };
+
+  /** Checks a field when the user leaves it, once it has a value or an error. */
+  const onBlurCheck = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
+    const name = e.target.name as TextField;
+    if (!form[name].trim() && !errors[name]) return;
+    setErrors((prev) => ({ ...prev, [name]: clientValidate(form)[name] }));
   };
 
   const toggleStandard = (value: string) => {
@@ -387,28 +426,13 @@ function ApplicationFormInner({
     clearError("standards");
   };
 
-  const focusFirstError = (errs: Errors) => {
-    const first = FIELD_ORDER.find((k) => errs[k]);
-    if (!first) {
-      bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      bannerRef.current?.focus({ preventScroll: true });
-      return;
-    }
-    const id = first === "standards" ? `${fieldId("standards")}-0` : fieldId(first);
-    // Wait a frame so aria-invalid / messages are rendered first.
-    requestAnimationFrame(() => {
-      const el = document.getElementById(id);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      el?.focus({ preventScroll: true });
-    });
+  const showErrors = (errs: Errors) => {
+    setErrors(errs);
+    setShowSummary(true);
+    focusLater(() => summaryRef.current);
   };
 
-  const focusBanner = () => {
-    requestAnimationFrame(() => {
-      bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      bannerRef.current?.focus({ preventScroll: true });
-    });
-  };
+  const focusBanner = () => focusLater(() => bannerRef.current);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -417,12 +441,11 @@ function ApplicationFormInner({
 
     const clientErrors = clientValidate(form);
     if (Object.keys(clientErrors).length > 0) {
-      setErrors(clientErrors);
-      setBanner({ message: "Please correct the highlighted fields." });
-      focusFirstError(clientErrors);
+      showErrors(clientErrors);
       return;
     }
     setErrors({});
+    setShowSummary(false);
     setSubmitting(true);
 
     let res: Response;
@@ -474,10 +497,7 @@ function ApplicationFormInner({
     }
 
     if (res.status === 400 && payload.fieldErrors) {
-      const serverErrors = payload.fieldErrors as Errors;
-      setErrors(serverErrors);
-      setBanner({ message: payload.error || "Please correct the highlighted fields." });
-      focusFirstError(serverErrors);
+      showErrors(payload.fieldErrors as Errors);
       return;
     }
 
@@ -600,6 +620,7 @@ function ApplicationFormInner({
         type={opts.type ?? "text"}
         value={form[name]}
         onChange={onText}
+        onBlur={onBlurCheck}
         required={opts.required}
         aria-required={opts.required || undefined}
         autoComplete={opts.autoComplete}
@@ -629,6 +650,7 @@ function ApplicationFormInner({
         {...a11y(name, Boolean(opts.hint))}
         value={form[name]}
         onChange={onText}
+        onBlur={onBlurCheck}
         required={opts.required}
         aria-required={opts.required || undefined}
         placeholder={opts.placeholder}
@@ -652,14 +674,14 @@ function ApplicationFormInner({
       error={errors[name]}
       wide={opts.wide}
     >
-      <select
+      <Select
         {...a11y(name)}
         value={form[name]}
         onChange={onText}
+        onBlur={onBlurCheck}
         required={opts.required}
         aria-required={opts.required || undefined}
-        className={inputClass(Boolean(errors[name]))}
-        style={sans}
+        invalid={Boolean(errors[name])}
       >
         <option value="">Select…</option>
         {choices.map((c) => (
@@ -667,7 +689,7 @@ function ApplicationFormInner({
             {c}
           </option>
         ))}
-      </select>
+      </Select>
     </FieldShell>
   );
 
@@ -675,30 +697,37 @@ function ApplicationFormInner({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8" aria-label="ISO certification application">
+      {showSummary && (
+        <ErrorSummary
+          id="app-summary"
+          innerRef={summaryRef}
+          items={FIELD_ORDER.filter((name) => errors[name]).map((name) => ({
+            id: name === "standards" ? `${fieldId("standards")}-0` : fieldId(name),
+            label: LABELS[name],
+            message: errors[name] as string,
+          }))}
+        />
+      )}
       {banner && (
-        <div
-          ref={bannerRef}
-          tabIndex={-1}
-          role="alert"
-          className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-300"
-          style={sans}
-        >
-          <p>{banner.message}</p>
+        <FormAlert innerRef={bannerRef} title={banner.network ? "Your application wasn't sent" : banner.message}>
           {banner.network && (
-            <p className="mt-1">
-              You can also send us your details on{" "}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold underline"
-              >
-                WhatsApp ({whatsappDisplay})
-              </a>
-              .
-            </p>
+            <>
+              <p>{banner.message} Your answers are saved in this browser.</p>
+              <p className="mt-1">
+                You can also send us your details on{" "}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline"
+                >
+                  WhatsApp ({whatsappDisplay})
+                </a>
+                .
+              </p>
+            </>
           )}
-        </div>
+        </FormAlert>
       )}
 
       <p className="text-xs text-slate-500" style={sans}>
@@ -778,9 +807,7 @@ function ApplicationFormInner({
               })}
             </div>
             {errors.standards ? (
-              <p id={errorId("standards")} className="mt-1 text-xs text-red-600" style={sans}>
-                {errors.standards}
-              </p>
+              <FieldError id={fieldId("standards")}>{errors.standards}</FieldError>
             ) : (
               <p id={`${fieldId("standards")}-hint`} className="mt-1 text-xs text-slate-500" style={sans}>
                 Select all that apply. Integrated audits can reduce cost.
@@ -860,29 +887,17 @@ function ApplicationFormInner({
               .<span className="text-teal-700" aria-hidden="true"> *</span>
             </label>
           </div>
-          {errors.consent && (
-            <p id={errorId("consent")} className="mt-1 text-xs text-red-600" style={sans}>
-              {errors.consent}
-            </p>
-          )}
+          <FieldError id={fieldId("consent")}>{errors.consent}</FieldError>
         </div>
       </Section>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        aria-disabled={submitting}
-        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-white text-sm font-semibold px-8 py-3.5 rounded-lg transition-opacity disabled:opacity-60 disabled:cursor-not-allowed hover:opacity-90"
-        style={{ backgroundColor: TEAL, ...sans }}
+      <SubmitButton
+        loading={submitting}
+        loadingLabel="Submitting your application"
+        className="w-full sm:w-auto px-8"
       >
-        {submitting ? (
-          "Submitting…"
-        ) : (
-          <>
-            Submit application <ArrowRight size={16} aria-hidden="true" />
-          </>
-        )}
-      </button>
+        Submit application
+      </SubmitButton>
     </form>
   );
 }
