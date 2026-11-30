@@ -621,8 +621,8 @@ export default function HomePage() {
           >
             Foundation, Lead Implementer and Lead Auditor courses are also
             available for ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001,
-            ISO/IEC 42001 and ISO 13485, with a Lead Assessor course for
-            ISO/IEC 17025.{" "}
+            ISO/IEC 42001 and ISO 13485. ISO/IEC 17025 has Foundation, Lead
+            Implementer and Lead Assessor courses.{" "}
             <Link
               href={PECB_COURSES_HREF}
               className="text-teal-700 font-medium underline underline-offset-2"
