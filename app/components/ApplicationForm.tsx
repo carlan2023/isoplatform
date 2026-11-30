@@ -441,7 +441,7 @@ function ApplicationFormInner({
       setSubmitting(false);
       setBanner({
         message:
-          "We couldn't reach our server — please check your connection and try again.",
+          "We couldn't reach our server. Please check your connection and try again.",
         network: true,
       });
       focusBanner();
@@ -529,7 +529,7 @@ function ApplicationFormInner({
         <ol className="space-y-2 text-sm text-slate-600 list-decimal pl-5 mb-6" style={sans}>
           <li>Our team reviews your application and may contact you to clarify your scope.</li>
           <li>
-            We send you a tailored quotation — typically within{" "}
+            We send you a tailored quotation, typically within{" "}
             <strong>2 business days</strong>.
           </li>
           <li>Once you accept, we agree a plan and kick off your certification project.</li>
@@ -783,7 +783,7 @@ function ApplicationFormInner({
               </p>
             ) : (
               <p id={`${fieldId("standards")}-hint`} className="mt-1 text-xs text-slate-500" style={sans}>
-                Select all that apply — integrated audits can reduce cost.
+                Select all that apply. Integrated audits can reduce cost.
               </p>
             )}
           </fieldset>

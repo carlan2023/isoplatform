@@ -57,7 +57,7 @@ const SHARED_PROCESS: StandardStep[] = [
   {
     n: "02",
     title: "Implementation",
-    desc: "We build the required policies, controls and evidence alongside your team — tailored to how you actually operate.",
+    desc: "We build the required policies, controls and evidence alongside your team, tailored to how you actually operate.",
   },
   {
     n: "03",
@@ -87,7 +87,7 @@ export const STANDARDS: Standard[] = [
     code: "ISO 9001",
     name: "Quality Management",
     category: MANAGEMENT_CATEGORY,
-    enquiryLabel: "ISO 9001 — Quality Management",
+    enquiryLabel: "ISO 9001: Quality Management",
     tagline: "The world's most widely used standard for quality management.",
     heading: "ISO 9001 implementation consulting for organisations",
     intro:
@@ -160,7 +160,7 @@ export const STANDARDS: Standard[] = [
     code: "ISO 14001",
     name: "Environmental Management",
     category: MANAGEMENT_CATEGORY,
-    enquiryLabel: "ISO 14001 — Environmental Management",
+    enquiryLabel: "ISO 14001: Environmental Management",
     tagline: "The international standard for managing environmental impact.",
     heading: "ISO 14001 implementation consulting for organisations",
     intro:
@@ -233,7 +233,7 @@ export const STANDARDS: Standard[] = [
     code: "ISO 45001",
     name: "Occupational Health & Safety",
     category: MANAGEMENT_CATEGORY,
-    enquiryLabel: "ISO 45001 — Occupational Health & Safety",
+    enquiryLabel: "ISO 45001: Occupational Health & Safety",
     tagline: "The international standard for workplace health and safety.",
     heading: "ISO 45001 implementation consulting for organisations",
     intro:
@@ -306,7 +306,7 @@ export const STANDARDS: Standard[] = [
     code: "ISO 22000",
     name: "Food Safety Management",
     category: MANAGEMENT_CATEGORY,
-    enquiryLabel: "ISO 22000 — Food Safety",
+    enquiryLabel: "ISO 22000: Food Safety",
     tagline: "The international standard for food safety across the food chain.",
     heading: "ISO 22000 implementation consulting for organisations",
     intro:
@@ -379,11 +379,11 @@ export const STANDARDS: Standard[] = [
     code: "ISO 27001",
     name: "Information Security Management",
     category: "Information Security & Data Protection",
-    enquiryLabel: "ISO 27001 — Information Security",
+    enquiryLabel: "ISO 27001: Information Security",
     tagline: "The global standard for managing information security risk.",
     heading: "ISO 27001 implementation consulting for organisations",
     intro:
-      "ISO/IEC 27001 is the international standard for an Information Security Management System (ISMS). We take your organisation from first risk assessment to a certified ISMS — policies, controls, internal audits and certification-audit preparation, handled end to end so you can win security-conscious clients and tenders with confidence.",
+      "ISO/IEC 27001 is the international standard for an Information Security Management System (ISMS). We take your organisation from first risk assessment to a certified ISMS: policies, controls, internal audits and certification-audit preparation, handled end to end so you can win security-conscious clients and tenders with confidence.",
     metaTitle: "ISO 27001 Consulting in Uganda & East Africa",
     metaDescription:
       "ISO 27001 consulting in Uganda and East Africa: risk assessment, Annex A controls, ISMS documentation, internal audits and certification-audit prep.",
@@ -396,7 +396,7 @@ export const STANDARDS: Standard[] = [
       "ISO 27001 gap analysis",
     ],
     whoFor:
-      "Software companies, fintechs, BPOs, telecoms, banks and any organisation that stores or processes sensitive customer data — especially those bidding for international or enterprise contracts that require an ISMS.",
+      "Software companies, fintechs, BPOs, telecoms, banks and any organisation that stores or processes sensitive customer data, especially those bidding for international or enterprise contracts that require an ISMS.",
     benefits: [
       "Win tenders and enterprise clients that mandate ISO 27001",
       "Reduce the risk and cost of data breaches",
@@ -446,14 +446,14 @@ export const STANDARDS: Standard[] = [
     code: "ISO 27701",
     name: "Privacy Information Management",
     category: "Information Security & Data Protection",
-    enquiryLabel: "ISO 27701 — Privacy Information Management",
+    enquiryLabel: "ISO 27701: Privacy Information Management",
     tagline: "The privacy extension to ISO 27001 for data protection.",
-    heading: "ISO 27701 certification — privacy information management in East Africa",
+    heading: "ISO 27701 certification: privacy information management in East Africa",
     intro:
-      "ISO/IEC 27701 extends ISO 27001 into a Privacy Information Management System (PIMS). We help you build and certify a privacy programme that maps to data-protection law — including Uganda's Data Protection and Privacy Act and the GDPR — so you can prove to customers and regulators that personal data is handled responsibly.",
+      "ISO/IEC 27701 extends ISO 27001 into a Privacy Information Management System (PIMS). We help you build and certify a privacy programme that maps to data-protection law, including Uganda's Data Protection and Privacy Act and the GDPR, so you can prove to customers and regulators that personal data is handled responsibly.",
     metaTitle: "ISO 27701 Privacy Certification in Uganda & East Africa",
     metaDescription:
-      "ISO 27701 (PIMS) privacy certification consulting in Uganda and East Africa — extend your ISO 27001 ISMS to cover data protection, map to the Data Protection & Privacy Act and GDPR, end to end.",
+      "ISO 27701 (PIMS) privacy certification consulting in Uganda and East Africa. Extend your ISO 27001 ISMS to cover data protection, map to the Data Protection & Privacy Act and GDPR, end to end.",
     keywords: [
       "ISO 27701 certification",
       "privacy information management system",
@@ -463,7 +463,7 @@ export const STANDARDS: Standard[] = [
       "ISO 27701 consulting",
     ],
     whoFor:
-      "Organisations that process personal data at scale — fintechs, health-tech, HR and payroll providers, marketing and data companies — and any business that already holds or is pursuing ISO 27001 and needs to demonstrate privacy compliance.",
+      "Organisations that process personal data at scale (fintechs, health-tech, HR and payroll providers, marketing and data companies) and any business that already holds or is pursuing ISO 27001 and needs to demonstrate privacy compliance.",
     benefits: [
       "Demonstrate compliance with the Data Protection & Privacy Act and GDPR",
       "Extend an existing ISO 27001 ISMS with minimal duplication",
@@ -496,7 +496,7 @@ export const STANDARDS: Standard[] = [
     faqs: [
       {
         q: "Do we need ISO 27001 before ISO 27701?",
-        a: "Yes — ISO 27701 is an extension of ISO 27001, so you need an ISMS (either already certified or implemented in parallel). We commonly run the two together.",
+        a: "Yes. ISO 27701 is an extension of ISO 27001, so you need an ISMS (either already certified or implemented in parallel). We commonly run the two together.",
       },
       {
         q: "Does ISO 27701 make us GDPR compliant?",
@@ -504,7 +504,7 @@ export const STANDARDS: Standard[] = [
       },
       {
         q: "How long does ISO 27701 take?",
-        a: "As an extension it is usually faster than a standalone standard — often 2 to 4 months when built on top of an existing or in-progress ISO 27001 ISMS.",
+        a: "As an extension it is usually faster than a standalone standard, often 2 to 4 months when built on top of an existing or in-progress ISO 27001 ISMS.",
       },
     ],
   },
@@ -513,14 +513,14 @@ export const STANDARDS: Standard[] = [
     code: "PCI DSS",
     name: "Payment Card Data Security",
     category: "Information Security & Data Protection",
-    enquiryLabel: "PCI DSS — Payment Card Security",
+    enquiryLabel: "PCI DSS: Payment Card Security",
     tagline: "The security standard for handling payment card data.",
     heading: "PCI DSS compliance for businesses in Uganda & East Africa",
     intro:
-      "The Payment Card Industry Data Security Standard (PCI DSS) applies to any organisation that stores, processes or transmits cardholder data. We take you from scoping and gap analysis to a completed Self-Assessment Questionnaire (SAQ) or a Report on Compliance — reducing your scope, hardening your systems, and preparing the evidence so you can process card payments with confidence.",
+      "The Payment Card Industry Data Security Standard (PCI DSS) applies to any organisation that stores, processes or transmits cardholder data. We take you from scoping and gap analysis to a completed Self-Assessment Questionnaire (SAQ) or a Report on Compliance, reducing your scope, hardening your systems, and preparing the evidence so you can process card payments with confidence.",
     metaTitle: "PCI DSS Compliance in Uganda & East Africa",
     metaDescription:
-      "PCI DSS compliance consulting for businesses in Uganda and East Africa — scoping, gap analysis, remediation, SAQ and Report on Compliance preparation for organisations handling payment card data.",
+      "PCI DSS compliance consulting for businesses in Uganda and East Africa: scoping, gap analysis, remediation, SAQ and Report on Compliance preparation for organisations handling payment card data.",
     keywords: [
       "PCI DSS compliance Uganda",
       "PCI DSS East Africa",
@@ -533,7 +533,7 @@ export const STANDARDS: Standard[] = [
       "Banks, fintechs, payment aggregators, merchants, e-commerce businesses, and any organisation that stores, processes or transmits cardholder data or influences the security of card transactions.",
     benefits: [
       "Meet the requirements of banks and payment schemes (Visa, Mastercard)",
-      "Reduce the scope — and cost — of your card-data environment",
+      "Reduce the scope and cost of your card-data environment",
       "Lower the risk of card-data breaches and fines",
       "Unlock the ability to process card payments at scale",
     ],
@@ -593,7 +593,7 @@ export const STANDARDS: Standard[] = [
       },
       {
         q: "Is PCI DSS an ISO standard?",
-        a: "No — PCI DSS is maintained by the PCI Security Standards Council, not ISO. It is a compliance requirement of the payment card brands and acquiring banks, and it pairs well with an ISO 27001 ISMS.",
+        a: "No. PCI DSS is maintained by the PCI Security Standards Council, not ISO. It is a compliance requirement of the payment card brands and acquiring banks, and it pairs well with an ISO 27001 ISMS.",
       },
       {
         q: "Do you issue the certification?",

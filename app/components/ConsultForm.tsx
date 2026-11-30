@@ -60,7 +60,7 @@ export default function ConsultForm({
     } catch (err) {
       console.error("[consult] submit failed:", err);
       setError(
-        "Network error — please check your connection and try again, or message us on WhatsApp.",
+        "Network error. Please check your connection and try again, or message us on WhatsApp.",
       );
     } finally {
       setLoading(false);
@@ -148,15 +148,15 @@ export default function ConsultForm({
       >
         <option value="">Which standard are you pursuing?</option>
         <optgroup label="Management systems">
-          <option>ISO 9001 — Quality Management</option>
-          <option>ISO 14001 — Environmental Management</option>
-          <option>ISO 45001 — Occupational Health & Safety</option>
-          <option>ISO 22000 — Food Safety</option>
+          <option>ISO 9001: Quality Management</option>
+          <option>ISO 14001: Environmental Management</option>
+          <option>ISO 45001: Occupational Health & Safety</option>
+          <option>ISO 22000: Food Safety</option>
         </optgroup>
         <optgroup label="Information security & data protection">
-          <option>ISO 27001 — Information Security</option>
-          <option>ISO 27701 — Privacy Information Management</option>
-          <option>PCI DSS — Payment Card Security</option>
+          <option>ISO 27001: Information Security</option>
+          <option>ISO 27701: Privacy Information Management</option>
+          <option>PCI DSS: Payment Card Security</option>
         </optgroup>
         <option>Multiple standards</option>
         <option>Not sure yet</option>

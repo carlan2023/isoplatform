@@ -40,7 +40,7 @@ const SECTIONS = [
   {
     h: "5. Intellectual property",
     p: [
-      `All content on this website — including text, graphics, logos and training materials — is the property of ${LEGAL_NAME} or its licensors and is protected by applicable intellectual property laws. You may not reproduce or redistribute it without our prior written permission.`,
+      `All content on this website, including text, graphics, logos and training materials, is the property of ${LEGAL_NAME} or its licensors and is protected by applicable intellectual property laws. You may not reproduce or redistribute it without our prior written permission.`,
     ],
   },
   {
