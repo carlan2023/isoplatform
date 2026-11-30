@@ -1,6 +1,48 @@
 "use client";
-import { useId, useState } from "react";
-import { ArrowRight } from "lucide-react";
+
+import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  CONSULT_FIELD_ORDER,
+  CONSULT_HONEYPOT_FIELD,
+  CONSULT_LIMITS,
+  CONSULT_STANDARD_GROUPS,
+  validateConsult,
+  type ConsultErrors,
+  type ConsultField,
+} from "@/lib/consult";
+import { CONTACT } from "@/lib/site";
+import {
+  ErrorSummary,
+  Field,
+  FormAlert,
+  Honeypot,
+  Select,
+  SubmitButton,
+  SuccessPanel,
+  controlClass,
+  describe,
+  focusLater,
+  sans,
+} from "@/app/components/form-kit";
+
+type FormState = Record<ConsultField, string>;
+
+const LABELS: Record<ConsultField, string> = {
+  name: "Full name",
+  company: "Company",
+  email: "Work email",
+  phone: "Phone / WhatsApp",
+  standard: "Standard",
+  message: "How can we help?",
+};
+
+const ALL_OPTIONS = CONSULT_STANDARD_GROUPS.flatMap((group) => group.options);
+
+const validate = (form: FormState): ConsultErrors => {
+  const result = validateConsult(form);
+  return result.ok ? {} : result.errors;
+};
 
 export default function ConsultForm({
   defaultStandard = "",
@@ -9,38 +51,62 @@ export default function ConsultForm({
   defaultStandard?: string;
 }) {
   const uid = useId();
-  const [form, setForm] = useState({
+  const id = (name: string) => `${uid}-${name}`;
+  const [form, setForm] = useState<FormState>({
     name: "",
     company: "",
     email: "",
     phone: "",
-    standard: defaultStandard,
+    standard: ALL_OPTIONS.includes(defaultStandard) ? defaultStandard : "",
     message: "",
   });
+  const [honeypot, setHoneypot] = useState("");
+  const [errors, setErrors] = useState<ConsultErrors>({});
+  const [showSummary, setShowSummary] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; detail: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [note, setNote] = useState("");
-  const [error, setError] = useState("");
+  const [sent, setSent] = useState<{ note: string } | null>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  useEffect(() => {
+    if (sent) focusLater(() => successRef.current);
+  }, [sent]);
+
+  const update = (name: ConsultField, value: string) => {
+    const next = { ...form, [name]: value };
+    setForm(next);
+    setAlert(null);
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: validate(next)[name] }));
+  };
+
+  const onBlur = (name: ConsultField) => {
+    if (!form[name] && !errors[name]) return;
+    setErrors((prev) => ({ ...prev, [name]: validate(form)[name] }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
+    setAlert(null);
+    const found = validate(form);
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      setShowSummary(true);
+      focusLater(() => summaryRef.current);
+      return;
+    }
+    setErrors({});
+    setShowSummary(false);
     setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/consult", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          [CONSULT_HONEYPOT_FIELD]: honeypot,
           pageUri: window.location.href,
           pageName: document.title,
         }),
@@ -48,149 +114,207 @@ export default function ConsultForm({
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         note?: string;
+        fieldErrors?: ConsultErrors;
       };
       if (res.ok) {
-        setNote(data.note ?? "");
-        setSent(true);
+        setSent({ note: data.note ?? "" });
+      } else if (res.status === 400 && data.fieldErrors) {
+        setErrors(data.fieldErrors);
+        setShowSummary(true);
+        focusLater(() => summaryRef.current);
       } else {
-        setError(
-          data.error || "Something went wrong. Please try again or use WhatsApp.",
-        );
+        setAlert({
+          title: res.status === 429 ? "Too many requests" : "Your enquiry wasn't sent",
+          detail:
+            data.error ||
+            "Something went wrong on our side. Please try again in a moment. Your answers are still here.",
+        });
+        focusLater(() => alertRef.current);
       }
     } catch (err) {
       console.error("[consult] submit failed:", err);
-      setError(
-        "Network error. Please check your connection and try again, or message us on WhatsApp.",
-      );
+      setAlert({
+        title: "We couldn't reach our server",
+        detail: "Check your connection and try again. Your answers are still here.",
+      });
+      focusLater(() => alertRef.current);
     } finally {
       setLoading(false);
     }
   };
 
-  const sans = { fontFamily: "var(--font-geist-sans), sans-serif" };
-  const inputCls =
-    "w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 bg-white";
-  const errorId = `${uid}-error`;
-
-  if (sent)
+  if (sent) {
     return (
-      <div
-        className="bg-teal-50 border border-teal-200 rounded-lg p-5 text-center"
-        role="status"
-        aria-live="polite"
-      >
-        <div className="text-teal-700 font-semibold mb-1" style={sans}>
-          ✓ Enquiry received
-        </div>
-        <p className="text-teal-600 text-sm" style={sans}>
-          {note ||
-            "We'll be in touch within 24 hours. Check your inbox for a confirmation."}
+      <SuccessPanel innerRef={successRef} title="Enquiry received">
+        <p>
+          {sent.note ||
+            "Thank you. We'll be in touch within 24 hours. Check your inbox for a confirmation."}
         </p>
-      </div>
+        <p>
+          Need us sooner? Message us on{" "}
+          <a
+            href={CONTACT.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-teal-800 underline underline-offset-2"
+          >
+            WhatsApp {CONTACT.phoneDisplay}
+          </a>
+          .
+        </p>
+      </SuccessPanel>
     );
+  }
 
-  const fields = [
-    { name: "name", label: "Full name", placeholder: "Full Name", type: "text", autoComplete: "name", required: true },
-    { name: "company", label: "Company", placeholder: "Company", type: "text", autoComplete: "organization", required: true },
-    { name: "email", label: "Work email", placeholder: "Work Email", type: "email", autoComplete: "email", required: true },
-    { name: "phone", label: "Phone number (optional)", placeholder: "Phone Number", type: "tel", autoComplete: "tel", required: false },
-  ] as const;
+  const input = (
+    name: Exclude<ConsultField, "standard" | "message">,
+    opts: {
+      type?: string;
+      autoComplete: string;
+      inputMode?: "email" | "tel" | "text";
+      placeholder?: string;
+      required?: boolean;
+    },
+  ) => (
+    <Field id={id(name)} label={LABELS[name]} required={opts.required} error={errors[name]}>
+      <input
+        id={id(name)}
+        name={name}
+        type={opts.type ?? "text"}
+        autoComplete={opts.autoComplete}
+        inputMode={opts.inputMode}
+        placeholder={opts.placeholder}
+        required={opts.required}
+        aria-required={opts.required || undefined}
+        maxLength={CONSULT_LIMITS[name]}
+        value={form[name]}
+        onChange={(e) => update(name, e.target.value)}
+        onBlur={() => onBlur(name)}
+        {...describe(id(name), { error: errors[name] })}
+        className={controlClass(Boolean(errors[name]))}
+        style={sans}
+      />
+    </Field>
+  );
+
+  const summaryItems = CONSULT_FIELD_ORDER.filter((name) => errors[name]).map((name) => ({
+    id: id(name),
+    label: LABELS[name],
+    message: errors[name] as string,
+  }));
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3"
-      aria-describedby={error ? errorId : undefined}
+      noValidate
+      aria-busy={loading}
+      aria-label="Book a free consultation"
+      className="relative space-y-4"
     >
-      {error && (
-        <div
-          id={errorId}
-          role="alert"
-          className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3"
-          style={sans}
-        >
-          {error}
-        </div>
+      {showSummary && <ErrorSummary id={id("summary")} items={summaryItems} innerRef={summaryRef} />}
+      {alert && (
+        <FormAlert innerRef={alertRef} title={alert.title}>
+          <p>{alert.detail}</p>
+          <p className="mt-1">
+            You can also message us on{" "}
+            <a
+              href={CONTACT.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              WhatsApp {CONTACT.phoneDisplay}
+            </a>
+            .
+          </p>
+        </FormAlert>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {fields.map((f) => (
-          <div key={f.name}>
-            <label htmlFor={`${uid}-${f.name}`} className="sr-only">
-              {f.label}
-            </label>
-            <input
-              id={`${uid}-${f.name}`}
-              name={f.name}
-              type={f.type}
-              placeholder={f.placeholder}
-              autoComplete={f.autoComplete}
-              value={form[f.name]}
-              onChange={handleChange}
-              required={f.required}
-              maxLength={f.name === "email" ? 254 : f.name === "phone" ? 30 : 160}
-              className={inputCls}
-              style={sans}
-            />
-          </div>
-        ))}
-      </div>
-      <label htmlFor={`${uid}-standard`} className="sr-only">
-        Which standard are you pursuing?
-      </label>
-      <select
-        id={`${uid}-standard`}
-        name="standard"
-        value={form.standard}
-        onChange={handleChange}
-        required
-        className={inputCls}
-        style={sans}
-      >
-        <option value="">Which standard are you pursuing?</option>
-        <optgroup label="Management systems">
-          <option>ISO 9001: Quality Management</option>
-          <option>ISO 14001: Environmental Management</option>
-          <option>ISO 45001: Occupational Health & Safety</option>
-          <option>ISO 22000: Food Safety</option>
-        </optgroup>
-        <optgroup label="Information security & data protection">
-          <option>ISO 27001: Information Security</option>
-          <option>ISO 27701: Privacy Information Management</option>
-          <option>PCI DSS: Payment Card Security</option>
-        </optgroup>
-        <option>Multiple standards</option>
-        <option>Not sure yet</option>
-      </select>
-      <label htmlFor={`${uid}-message`} className="sr-only">
-        Message
-      </label>
-      <textarea
-        id={`${uid}-message`}
-        name="message"
-        placeholder="Tell us briefly about your organisation and where you are in the certification journey..."
-        value={form.message}
-        onChange={handleChange}
-        required
-        maxLength={5000}
-        rows={3}
-        className={`${inputCls} resize-none`}
-        style={sans}
+
+      <Honeypot
+        id={id(CONSULT_HONEYPOT_FIELD)}
+        name={CONSULT_HONEYPOT_FIELD}
+        value={honeypot}
+        onChange={setHoneypot}
       />
-      <button
-        type="submit"
-        disabled={loading}
-        aria-busy={loading}
-        className="w-full flex items-center justify-center gap-2 text-white text-sm font-semibold py-3 rounded-lg transition-colors disabled:opacity-50"
-        style={{ backgroundColor: "#0d9488", ...sans }}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {input("name", { autoComplete: "name", required: true })}
+        {input("company", { autoComplete: "organization", required: true })}
+        {input("email", {
+          type: "email",
+          autoComplete: "email",
+          inputMode: "email",
+          placeholder: "name@company.com",
+          required: true,
+        })}
+        {input("phone", {
+          type: "tel",
+          autoComplete: "tel",
+          inputMode: "tel",
+          placeholder: "+256 7XX XXXXXX",
+        })}
+      </div>
+
+      <Field id={id("standard")} label={LABELS.standard} required error={errors.standard}>
+        <Select
+          id={id("standard")}
+          name="standard"
+          required
+          aria-required
+          value={form.standard}
+          onChange={(e) => update("standard", e.target.value)}
+          onBlur={() => onBlur("standard")}
+          invalid={Boolean(errors.standard)}
+          {...describe(id("standard"), { error: errors.standard })}
+        >
+          <option value="">Which standard are you pursuing?</option>
+          {CONSULT_STANDARD_GROUPS.map((group) =>
+            group.label ? (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </optgroup>
+            ) : (
+              group.options.map((option) => <option key={option}>{option}</option>)
+            ),
+          )}
+        </Select>
+      </Field>
+
+      <Field
+        id={id("message")}
+        label={LABELS.message}
+        required
+        hint="Your organisation, where you are in the certification journey and any deadlines."
+        error={errors.message}
       >
-        {loading ? (
-          "Sending..."
-        ) : (
-          <>
-            Send Enquiry <ArrowRight size={15} aria-hidden="true" />
-          </>
-        )}
-      </button>
+        <textarea
+          id={id("message")}
+          name="message"
+          rows={4}
+          required
+          aria-required
+          maxLength={CONSULT_LIMITS.message}
+          value={form.message}
+          onChange={(e) => update("message", e.target.value)}
+          onBlur={() => onBlur("message")}
+          {...describe(id("message"), { error: errors.message, hint: true })}
+          className={controlClass(Boolean(errors.message), "resize-y min-h-28")}
+          style={sans}
+        />
+      </Field>
+
+      <SubmitButton loading={loading} loadingLabel="Sending your enquiry" className="w-full">
+        Send enquiry
+      </SubmitButton>
+      <p className="text-center text-xs leading-relaxed text-slate-500" style={sans}>
+        Fields marked <span className="text-teal-700">*</span> are required. See our{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-slate-700">
+          privacy policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }
