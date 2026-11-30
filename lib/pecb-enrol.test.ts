@@ -3,8 +3,12 @@ import type { SendResendEmailParams } from "./email";
 import type { HubSpotSubmitResult } from "./hubspot-forms";
 import {
   PECB_ENROL_HONEYPOT_FIELD,
+  PECB_STANDARD_OPTIONS,
   isPecbEnrolHoneypotTripped,
   isValidPhone,
+  pecbLevelOptions,
+  pecbRequestTitle,
+  pecbSelectionFor,
   validatePecbEnrolment,
   type PecbEnrolment,
 } from "./pecb-enrol";
@@ -21,7 +25,8 @@ const VALID = {
   email: "jane@example.com",
   phone: "+256 707 068533",
   organisation: "Acme Uganda Ltd",
-  course: "iso-9001-lead-auditor",
+  standard: "iso-9001",
+  level: "lead-auditor",
   format: "online-live",
   message: "Interested in the next intake.",
 };
@@ -36,7 +41,9 @@ describe("validatePecbEnrolment", () => {
   it("accepts a complete request and trims values", () => {
     const data = enrolment({ name: "  Jane Akello  ", message: "" });
     expect(data.name).toBe("Jane Akello");
-    expect(data.course.title).toBe("ISO 9001 Lead Auditor");
+    expect(data.course?.title).toBe("ISO 9001 Lead Auditor");
+    expect(data.standardLabel).toBe("ISO 9001");
+    expect(data.levelLabel).toBe("Lead Auditor");
     expect(data.format).toBe("online-live");
     expect(data.message).toBe("");
   });
@@ -46,21 +53,21 @@ describe("validatePecbEnrolment", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(Object.keys(result.errors).sort()).toEqual(
-      ["course", "email", "format", "name", "organisation", "phone"].sort(),
+      ["email", "format", "name", "organisation", "phone", "standard"].sort(),
     );
   });
 
-  it("rejects unknown courses, formats and bad contact details", () => {
+  it("rejects unknown standards, formats and bad contact details", () => {
     const result = validatePecbEnrolment({
       ...VALID,
-      course: "iso-9001-lead-auditor-2015",
+      standard: "iso-9001-2015",
       format: "classroom",
       email: "jane@",
       phone: "call me",
     });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.errors.course).toBeDefined();
+    expect(result.errors.standard).toBeDefined();
     expect(result.errors.format).toBeDefined();
     expect(result.errors.email).toBeDefined();
     expect(result.errors.phone).toBeDefined();
@@ -73,6 +80,93 @@ describe("validatePecbEnrolment", () => {
 
   it("accepts on-site as a format", () => {
     expect(enrolment({ format: "on-site" }).format).toBe("on-site");
+  });
+
+  it("only accepts levels PECB offers for the chosen standard", () => {
+    const result = validatePecbEnrolment({
+      ...VALID,
+      standard: "iso-iec-17025",
+      level: "lead-auditor",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.level).toBeDefined();
+    expect(
+      enrolment({ standard: "iso-iec-17025", level: "lead-assessor" }).course?.title,
+    ).toBe("ISO/IEC 17025 Lead Assessor");
+  });
+
+  it("requires a level once a standard is chosen", () => {
+    const result = validatePecbEnrolment({ ...VALID, level: "" });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(Object.keys(result.errors)).toEqual(["level"]);
+  });
+
+  it("accepts Not sure yet as a level", () => {
+    const data = enrolment({ level: "not-sure" });
+    expect(data.course).toBeNull();
+    expect(pecbRequestTitle(data)).toBe("ISO 9001 (level not decided)");
+  });
+
+  it("asks which standard when Other is chosen", () => {
+    const missing = validatePecbEnrolment({ ...VALID, standard: "other" });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.errors.otherStandard).toBeDefined();
+
+    const data = enrolment({ standard: "other", otherStandard: "ISO 50001", level: "lead-implementer" });
+    expect(data.course).toBeNull();
+    expect(data.standardLabel).toBe("ISO 50001");
+    expect(pecbRequestTitle(data)).toBe("ISO 50001 Lead Implementer");
+  });
+
+  it("still accepts a course slug from older links", () => {
+    const data = enrolment({ standard: "", level: "", course: "iso-14001-foundation" });
+    expect(data.course?.slug).toBe("iso-14001-foundation");
+  });
+});
+
+describe("standard and level options", () => {
+  it("lists the PECB standards, then Other", () => {
+    expect(PECB_STANDARD_OPTIONS.map((item) => item.label)).toEqual([
+      "ISO 9001",
+      "ISO 14001",
+      "ISO 45001",
+      "ISO 22000",
+      "ISO/IEC 27001",
+      "ISO/IEC 42001",
+      "ISO 13485",
+      "ISO/IEC 17025",
+      "Other standard",
+    ]);
+  });
+
+  it("filters levels by standard", () => {
+    expect(pecbLevelOptions("")).toEqual([]);
+    expect(pecbLevelOptions("iso-9001").map((item) => item.label)).toEqual([
+      "Foundation",
+      "Lead Implementer",
+      "Lead Auditor",
+      "Not sure yet",
+    ]);
+    expect(pecbLevelOptions("iso-iec-17025").map((item) => item.label)).toEqual([
+      "Foundation",
+      "Lead Implementer",
+      "Lead Assessor",
+      "Not sure yet",
+    ]);
+    expect(pecbLevelOptions("other").map((item) => item.value)).toEqual([
+      "foundation",
+      "lead-implementer",
+      "lead-auditor",
+      "not-sure",
+    ]);
+  });
+
+  it("maps a course slug to its standard and level for preselection", () => {
+    expect(pecbSelectionFor("iso-iec-27001-lead-implementer")).toEqual({
+      standard: "iso-iec-27001",
+      level: "lead-implementer",
+    });
+    expect(pecbSelectionFor("nope")).toBeUndefined();
   });
 });
 
@@ -113,8 +207,10 @@ describe("PECB enrolment messages", () => {
     expect(fields.firstname).toBe("Jane");
     expect(fields.lastname).toBe("Akello");
     expect(fields.company).toBe("Acme Uganda Ltd");
-    expect(fields.message).toContain("ISO 9001 Lead Auditor");
+    expect(fields.message).toContain("Standard: ISO 9001");
+    expect(fields.message).toContain("Course level: Lead Auditor");
     expect(fields.message).toContain("Online (live)");
+    expect(fields.message).toContain("iso-9001/iso-9001-lead-auditor");
     expect(fields.message).toContain(ref);
   });
 

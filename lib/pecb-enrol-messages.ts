@@ -3,7 +3,13 @@
 
 import { escapeHtml } from "./email";
 import { hubSpotFields, splitPersonName, type HubSpotField } from "./hubspot-forms";
-import { formatLabel, type PecbEnrolment } from "./pecb-enrol";
+import {
+  PECB_OTHER_STANDARD,
+  formatLabel,
+  pecbRequestTitle,
+  type PecbEnrolment,
+} from "./pecb-enrol";
+import { PECB_INDIVIDUALS_URL } from "./pecb-courses";
 import { SITE_LEGAL_NAME, SITE_NAME, CONTACT } from "./site";
 
 const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -18,14 +24,23 @@ export function generatePecbEnrolReference(now: Date = new Date()): string {
   return `NAM-PECB-${y}${m}${d}-${suffix}`;
 }
 
+const standardText = (data: PecbEnrolment) =>
+  data.standard === PECB_OTHER_STANDARD
+    ? `${data.standardLabel} (other)`
+    : data.standardLabel;
+
+/** The PECB page that best matches the request. */
+const pecbPage = (data: PecbEnrolment) => data.course?.pecbUrl ?? PECB_INDIVIDUALS_URL;
+
 function summaryLines(data: PecbEnrolment, reference: string): string[] {
   return [
     `Reference: ${reference}`,
-    `PECB course: ${data.course.title}`,
+    `Standard: ${standardText(data)}`,
+    `Course level: ${data.levelLabel}`,
     `Preferred format: ${formatLabel(data.format)}`,
     `Organisation: ${data.organisation}`,
     `Phone / WhatsApp: ${data.phone}`,
-    `PECB course page: ${data.course.pecbUrl}`,
+    `PECB page: ${pecbPage(data)}`,
   ];
 }
 
@@ -58,7 +73,8 @@ export function buildPecbEnrolStaffEmail(data: PecbEnrolment, reference: string)
     ["Email", data.email],
     ["Phone / WhatsApp", data.phone],
     ["Organisation", data.organisation],
-    ["PECB course", data.course.title],
+    ["Standard", standardText(data)],
+    ["Course level", data.levelLabel],
     ["Preferred format", formatLabel(data.format)],
   ];
   const tableRows = rows
@@ -72,7 +88,7 @@ export function buildPecbEnrolStaffEmail(data: PecbEnrolment, reference: string)
     : "";
 
   return {
-    subject: `PECB enrolment request: ${oneLine(data.course.title)} (${oneLine(data.name)})`,
+    subject: `PECB enrolment request: ${oneLine(pecbRequestTitle(data))} (${oneLine(data.name)})`,
     html: `
       <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; color: #1e293b;">
         <div style="border-left: 4px solid #0d9488; padding-left: 20px; margin-bottom: 32px;">
@@ -82,7 +98,7 @@ export function buildPecbEnrolStaffEmail(data: PecbEnrolment, reference: string)
         <table style="width: 100%; font-family: system-ui, sans-serif; font-size: 14px; color: #475569;">${tableRows}</table>
         ${message}
         <p style="font-family: system-ui, sans-serif; font-size: 13px; color: #64748b; margin-top: 20px;">
-          PECB course page: <a href="${escapeHtml(data.course.pecbUrl)}" style="color: #0d9488;">${escapeHtml(data.course.pecbUrl)}</a>
+          PECB page: <a href="${escapeHtml(pecbPage(data))}" style="color: #0d9488;">${escapeHtml(pecbPage(data))}</a>
         </p>
       </div>
     `,
@@ -92,7 +108,7 @@ export function buildPecbEnrolStaffEmail(data: PecbEnrolment, reference: string)
       ...rows.map(([label, value]) => `${label}: ${value}`),
       data.message ? `\nMessage:\n${data.message}` : "",
       "",
-      `PECB course page: ${data.course.pecbUrl}`,
+      `PECB page: ${pecbPage(data)}`,
     ]
       .filter((line) => line !== "")
       .join("\n"),
@@ -101,9 +117,9 @@ export function buildPecbEnrolStaffEmail(data: PecbEnrolment, reference: string)
 
 export function buildPecbEnrolApplicantEmail(data: PecbEnrolment, reference: string) {
   const name = escapeHtml(data.name);
-  const course = escapeHtml(data.course.title);
+  const course = escapeHtml(pecbRequestTitle(data));
   return {
-    subject: `We received your PECB enrolment request: ${oneLine(data.course.title)}`,
+    subject: `We received your PECB enrolment request: ${oneLine(pecbRequestTitle(data))}`,
     html: `
       <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; color: #1e293b;">
         <div style="border-left: 4px solid #0d9488; padding-left: 20px; margin-bottom: 32px;">
@@ -129,7 +145,7 @@ export function buildPecbEnrolApplicantEmail(data: PecbEnrolment, reference: str
     text: [
       `Thank you, ${data.name}.`,
       "",
-      `We have received your enrolment request for ${data.course.title} (${formatLabel(data.format)}). Your reference is ${reference}.`,
+      `We have received your enrolment request for ${pecbRequestTitle(data)} (${formatLabel(data.format)}). Your reference is ${reference}.`,
       "Our team will contact you to confirm the next dates, the format and a quote.",
       `WhatsApp: ${CONTACT.phoneDisplay}`,
       "",
