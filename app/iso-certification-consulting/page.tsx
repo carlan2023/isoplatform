@@ -31,7 +31,7 @@ import {
 
 const TITLE = "ISO Certification Consulting in Uganda & East Africa";
 const DESCRIPTION =
-  "We take businesses across Uganda & East Africa to ISO 9001, 14001, 45001 & 22000 — gap analysis, documentation, internal audits and audit prep.";
+  "We take businesses across Uganda & East Africa to ISO 9001, 14001, 45001 & 22000: gap analysis, documentation, internal audits and audit prep.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -69,7 +69,7 @@ const SERVICES = [
   {
     icon: FileText,
     title: "Documentation & Management System Design",
-    desc: "We develop the policies, procedures, and records the standard requires — tailored to how your organisation actually operates.",
+    desc: "We develop the policies, procedures, and records the standard requires, tailored to how your organisation actually operates.",
   },
   {
     icon: Users,
@@ -132,7 +132,7 @@ const FAQS = [
   },
   {
     q: "Will we actually pass the certification audit?",
-    a: "Certification is issued by an independent certification body, not by us. NAM QMS does not issue ISO certificates. Our job is to prepare you thoroughly — through documentation, internal audits, and mock audits — so you meet every requirement before the audit.",
+    a: "Certification is issued by an independent certification body, not by us. NAM QMS does not issue ISO certificates. Our job is to prepare you thoroughly, through documentation, internal audits and mock audits, so you meet every requirement before the audit.",
   },
   {
     q: "What happens on a free consultation?",
@@ -270,7 +270,7 @@ export default function ConsultingPage() {
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
               We guide your organisation from first assessment to a certified
-              management system — ISO 9001, ISO 14001, ISO 45001 and ISO 22000.
+              management system: ISO 9001, ISO 14001, ISO 45001 and ISO 22000.
               Gap analysis, documentation, internal audits and certification-audit
               preparation, handled end to end so your team can keep running the
               business.
@@ -431,7 +431,7 @@ export default function ConsultingPage() {
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
             Handling sensitive or payment data? We also take organisations
-            through information-security and data-protection certification —
+            through information-security and data-protection certification,
             each with its own dedicated programme.
           </p>
           <div className="grid md:grid-cols-3 gap-6">
@@ -480,7 +480,7 @@ export default function ConsultingPage() {
                 className="text-slate-500 max-w-2xl"
                 style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
               >
-                A complete engagement — from the first gap analysis to keeping
+                A complete engagement, from the first gap analysis to keeping
                 your certificate valid year after year.
               </p>
             </div>
@@ -594,7 +594,7 @@ export default function ConsultingPage() {
             className="text-slate-500 mb-10 max-w-2xl"
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
-            A short walkthrough of our end-to-end approach — from gap analysis to
+            A short walkthrough of our end-to-end approach, from gap analysis to
             a valid certificate.
           </p>
           <YouTubeFacade
@@ -619,13 +619,13 @@ export default function ConsultingPage() {
             >
               Complete a short application with your organisation&apos;s details
               and the standard you need. We&apos;ll review it and send you a
-              fixed-scope quotation within 24 hours — no obligation.
+              fixed-scope quotation within 24 hours, with no obligation.
             </p>
             <div className="space-y-3 mb-8">
               {[
                 "Accredited consultants and practising auditors",
                 "Case studies from real East African industry",
-                "Fixed-scope proposals — no open-ended billing",
+                "Fixed-scope proposals, no open-ended billing",
               ].map((point) => (
                 <div key={point} className="flex items-center gap-3">
                   <Award size={16} className="text-teal-600 shrink-0" />
@@ -681,7 +681,7 @@ export default function ConsultingPage() {
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-4xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-bold text-slate-900 mb-12">
-            ISO certification — frequently asked questions
+            ISO certification: frequently asked questions
           </h2>
           <div className="space-y-4">
             {FAQS.map((f) => (

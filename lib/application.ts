@@ -528,7 +528,7 @@ export function buildApplicantEmail(data: IsoApplication, reference: string): Bu
       `<h2 style="${SANS} font-size: 16px; color: #1e293b; margin: 24px 0 8px;">What happens next</h2>
       <ol style="${SANS} font-size: 15px; line-height: 1.6; color: #475569; padding-left: 20px; margin: 0;">
         <li>Our team reviews your application and may contact you to clarify your scope.</li>
-        <li>We send you a tailored quotation — typically within <strong>2 business days</strong>.</li>
+        <li>We send you a tailored quotation, typically within <strong>2 business days</strong>.</li>
         <li>Once you accept, we agree a plan and kick off your certification project.</li>
       </ol>` +
       p(
@@ -546,7 +546,7 @@ export function buildApplicantEmail(data: IsoApplication, reference: string): Bu
     `We have received your application (reference ${reference}) for ${standardsList(data)} on behalf of ${data.legalName}.\n\n` +
     `What happens next:\n` +
     `  1. Our team reviews your application and may contact you to clarify your scope.\n` +
-    `  2. We send you a tailored quotation — typically within 2 business days.\n` +
+    `  2. We send you a tailored quotation, typically within 2 business days.\n` +
     `  3. Once you accept, we agree a plan and kick off your certification project.\n\n` +
     `Questions? Reply to this email or WhatsApp us at ${CONTACT.phoneDisplay} (${CONTACT.whatsapp}).\n\n` +
     `YOUR APPLICATION SUMMARY\n\n${sectionsText(sections)}\n\n` +

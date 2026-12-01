@@ -8,11 +8,11 @@
 //     not a certification body.
 //   - Never mention IQS. The public brand is "NAM QMS".
 //   - Do not invent prices, accreditations, client names or statistics.
-//     Fees stay on the existing course pages.
+//     Training is PECB training delivered by NAM QMS, priced by quote.
 // ---------------------------------------------------------------------------
 
-import { courseSlug } from "./course-slug";
 import { IMG } from "./media";
+import { PECB_COURSES_HREF } from "./pecb-courses";
 import {
   CONTACT,
   FREE_CONSULTATION_PATH,
@@ -27,25 +27,6 @@ export { FREE_CONSULTATION_PATH };
 
 export { UGANDA_ISO_HUB_PATH };
 
-/** Scheduled Lead Auditor courses already published on the site. */
-export const LEAD_AUDITOR_COURSE_PAGES = {
-  iso9001: {
-    title: "ISO 9001:2015 Lead Auditor",
-    path: `/courses/${courseSlug("ISO 9001:2015 Lead Auditor")}`,
-  },
-  iso14001: {
-    title: "ISO 14001:2015 Lead Auditor",
-    path: `/courses/${courseSlug("ISO 14001:2015 Lead Auditor")}`,
-  },
-  iso27001: {
-    title: "ISO 27001:2022 Lead Auditor",
-    path: `/courses/${courseSlug("ISO 27001:2022 Lead Auditor")}`,
-  },
-  iso45001: {
-    title: "ISO 45001:2018 Lead Auditor",
-    path: `/courses/${courseSlug("ISO 45001:2018 Lead Auditor")}`,
-  },
-} as const;
 
 export type UgandaIsoSection = {
   heading: string;
@@ -91,8 +72,9 @@ export type UgandaIsoPage = {
 const NOT_A_BODY =
   "NAM QMS does not issue ISO certificates and is not a certification body. An independent accredited certification body plans the audit and issues the certificate if it decides the system meets the standard.";
 
-function courseLink(title: string, path: string): string {
-  return `[[${path}|${title} course page]]`;
+/** Link markup to the PECB courses section of the PECB training page. */
+function pecbLink(label: string): string {
+  return `[[${PECB_COURSES_HREF}|${label}]]`;
 }
 
 const pages: UgandaIsoPage[] = [
@@ -114,28 +96,10 @@ const pages: UgandaIsoPage[] = [
       {
         heading: "Start with the team that will live with the system",
         paragraphs: [
-          "An institution is ready only when its own people can explain the processes, show the records and close the findings. Implementation is for organisations: we work with quality, environmental, health and safety, information-security or regulatory staff at your premises, or at a venue in Kampala. Training is for individuals, who enrol and pay on the [[/internal-auditor-courses|Internal Auditor Courses page]]. An in-house programme for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
-          "Scheduled Lead Auditor fees stay on the course pages for " +
-            courseLink(
-              "ISO 9001",
-              LEAD_AUDITOR_COURSE_PAGES.iso9001.path,
-            ) +
-            ", " +
-            courseLink(
-              "ISO 14001",
-              LEAD_AUDITOR_COURSE_PAGES.iso14001.path,
-            ) +
-            ", " +
-            courseLink(
-              "ISO 27001",
-              LEAD_AUDITOR_COURSE_PAGES.iso27001.path,
-            ) +
-            " and " +
-            courseLink(
-              "ISO 45001",
-              LEAD_AUDITOR_COURSE_PAGES.iso45001.path,
-            ) +
-            ". Those courses are training for individuals. No ISO 13485 course fee is published; implementation for a device organisation is quoted.",
+          "An institution is ready only when its own people can explain the processes, show the records and close the findings. Implementation is for organisations: we work with quality, environmental, health and safety, information-security or regulatory staff at your premises, or at a venue in Kampala. Training is for individuals, who enrol on " + pecbLink("PECB-certified training delivered by NAM QMS") + ". An in-house programme for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
+          "NAM QMS is a PECB training partner. The " +
+            pecbLink("PECB courses we deliver") +
+            " include Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO/IEC 27001, ISO 45001, ISO 13485 and ISO/IEC 42001. Those courses are training for individuals, priced by quote. Implementation for an organisation is quoted after the free consultation.",
         ],
       },
       {
@@ -171,7 +135,7 @@ const pages: UgandaIsoPage[] = [
       },
       {
         q: "Is the training for individuals or for organisations?",
-        a: "Scheduled training courses are open to individuals, who enrol and pay on each course page. Implementation is for organisations and is quoted after the free consultation.",
+        a: "Training courses are PECB-certified training for individuals, who get enrolled on the PECB training page. Implementation is for organisations and is quoted after the free consultation.",
       },
       {
         q: "What does the free consultation include?",
@@ -182,8 +146,8 @@ const pages: UgandaIsoPage[] = [
         a: "ISO 9001, ISO 14001, ISO 27001, ISO 45001, ISO 13485 and ISO 42001, on their own or, where the structure is shared, alongside each other. Food safety and privacy consulting remain on their own pages.",
       },
       {
-        q: "Where do we see prices?",
-        a: "Lead Auditor fees are on each course page. The Internal Auditor Courses page shows that programme's group fee. In-house training and consulting are quoted after the free consultation, once the standard, the sites and the team size are known. We do not publish a single consulting price.",
+        q: "Are prices published?",
+        a: "No. PECB training is priced by quote once the course, the format and the number of learners are known. In-house training and consulting are quoted after the free consultation, once the standard, the sites and the team size are known. We do not publish a single consulting price.",
       },
       {
         q: "Can training happen at our premises?",
@@ -217,12 +181,9 @@ const pages: UgandaIsoPage[] = [
         heading: "Train the people who own the processes",
         paragraphs: [
           "A quality manual that staff have never used will not survive an audit interview. Internal auditors, process owners and the management representative learn how ISO 9001 expects planning, operation, documented information and improvement to work in your organisation, not in a generic factory. Delivery is in-house, or at a Kampala venue. Implementation for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
-          "Training is for individuals on the published " +
-            courseLink(
-              LEAD_AUDITOR_COURSE_PAGES.iso9001.title,
-              LEAD_AUDITOR_COURSE_PAGES.iso9001.path,
-            ) +
-            ". The fee is on that course page. Implementation for an organisation is quoted. A course completion certificate is not ISO 9001 certification.",
+          "Training is for individuals on the " +
+            pecbLink("PECB ISO 9001 Lead Auditor, Lead Implementer and Foundation courses") +
+            ", PECB-certified training delivered by NAM QMS and priced by quote. Implementation for an organisation is quoted. A course certificate is not ISO 9001 certification.",
         ],
       },
       {
@@ -255,11 +216,11 @@ const pages: UgandaIsoPage[] = [
       },
       {
         q: "Who is this for?",
-        a: "ISO 9001 implementation is for organisations and institutions in Uganda: manufacturers, contractors, universities, hospitals, NGOs, utilities and suppliers that need a quality management system. Individuals who want ISO 9001 training can enrol on the Lead Auditor course page.",
+        a: "ISO 9001 implementation is for organisations and institutions in Uganda: manufacturers, contractors, universities, hospitals, NGOs, utilities and suppliers that need a quality management system. Individuals who want ISO 9001 training can get enrolled on a PECB ISO 9001 course.",
       },
       {
-        q: "Where is the Lead Auditor course fee?",
-        a: "On the ISO 9001:2015 Lead Auditor course page. Internal Auditor Courses show their own group fee on that page. In-house training is quoted from the team size, the standard and the venue.",
+        q: "How is ISO 9001 training priced?",
+        a: "By quote. PECB ISO 9001 courses are priced on the course, the format and the number of learners. In-house training is quoted from the team size, the standard and the venue.",
       },
       {
         q: "Is ISO 9001 the same as a product certification mark?",
@@ -301,12 +262,9 @@ const pages: UgandaIsoPage[] = [
         heading: "In-house training for the environmental team",
         paragraphs: [
           "Environmental control fails when it lives in a consultant's folder and not with the people who handle waste, fuel, water, chemicals and contractors. We work with those people in-house: how to describe environmental aspects, how to tell a significant impact from a minor one, and how an internal audit checks operational control rather than paperwork alone. Implementation for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
-          "Staff who will lead audits of the environmental system can join the published " +
-            courseLink(
-              LEAD_AUDITOR_COURSE_PAGES.iso14001.title,
-              LEAD_AUDITOR_COURSE_PAGES.iso14001.path,
-            ) +
-            ". Training is for individuals, and the fee is on that course page. Implementation for an organisation is quoted. A seat on a course does not make the organisation certified.",
+          "Staff who will lead audits of the environmental system can join the " +
+            pecbLink("PECB ISO 14001 Lead Auditor course") +
+            ". Training is for individuals and is priced by quote. Implementation for an organisation is quoted. A seat on a course does not make the organisation certified.",
         ],
       },
       {
@@ -327,7 +285,7 @@ const pages: UgandaIsoPage[] = [
       {
         heading: "Environment beside quality and safety",
         paragraphs: [
-          "Organisations that already run [[/iso-9001-certification-uganda|ISO 9001]] often add ISO 14001 rather than building a second, unrelated bureaucracy. The shared structure covers leadership, planning and improvement. The environmental content — aspects, obligations, operational control — stays specific. Occupational health and safety belongs on the [[/iso-45001-certification-uganda|ISO 45001]] guide, even when one HSE team covers both.",
+          "Organisations that already run [[/iso-9001-certification-uganda|ISO 9001]] often add ISO 14001 rather than building a second, unrelated bureaucracy. The shared structure covers leadership, planning and improvement. The environmental content (aspects, obligations, operational control) stays specific. Occupational health and safety belongs on the [[/iso-45001-certification-uganda|ISO 45001]] guide, even when one HSE team covers both.",
           "Return to the [[/iso-certification-uganda|ISO certification in Uganda]] hub to compare standards. Implementation for an organisation is quoted on the [[/certifications/iso-14001|ISO 14001 implementation consulting page]].",
         ],
       },
@@ -346,8 +304,8 @@ const pages: UgandaIsoPage[] = [
         a: "People who operate environmental controls, the internal auditors who will check them, and the managers who set objectives. We train organisational teams, in-house or on a scheduled course, rather than marketing a personal certificate.",
       },
       {
-        q: "Where is the course fee?",
-        a: "The ISO 14001:2015 Lead Auditor fee is on that course page. Internal auditor group fees are on the Internal Auditor Courses page. In-house environmental training is quoted after we know the sites and the size of the team.",
+        q: "How is ISO 14001 training priced?",
+        a: "By quote. The PECB ISO 14001 Lead Auditor and Lead Implementer courses are priced on the course, the format and the number of learners. In-house environmental training is quoted after we know the sites and the size of the team.",
       },
       {
         q: "What will the free consultation look at?",
@@ -386,12 +344,9 @@ const pages: UgandaIsoPage[] = [
         heading: "Train the team that owns the ISMS",
         paragraphs: [
           "An information security management system fails when only the IT supplier understands it. We work with the organisation's own people: the staff who classify information, approve access, manage suppliers, respond to incidents and audit the controls. In-house delivery uses your processes and your sites. Implementation for the organisation is quoted on the [[/internal-audit-training|internal audit implementation page]].",
-          "Training is for individuals on the published " +
-            courseLink(
-              LEAD_AUDITOR_COURSE_PAGES.iso27001.title,
-              LEAD_AUDITOR_COURSE_PAGES.iso27001.path,
-            ) +
-            ". The fee is on that course page. Implementation for an organisation is quoted. Passing a course is not ISO 27001 certification of the organisation.",
+          "Training is for individuals on the " +
+            pecbLink("PECB ISO/IEC 27001 Lead Auditor and Lead Implementer courses") +
+            ", priced by quote. Implementation for an organisation is quoted. Passing a course is not ISO 27001 certification of the organisation.",
         ],
       },
       {
@@ -431,8 +386,8 @@ const pages: UgandaIsoPage[] = [
         a: "The people who will operate and audit the ISMS: information-security and IT leads, risk and compliance officers, and the managers who approve access and suppliers. We train organisational teams. This is not an individual career page.",
       },
       {
-        q: "Where do we see the course price?",
-        a: "On the ISO 27001:2022 Lead Auditor course page. That page is the source for the current fee. In-house ISMS training is quoted after the free consultation, based on scope and team size.",
+        q: "How is ISO 27001 training priced?",
+        a: "By quote. The PECB ISO/IEC 27001 courses are priced on the course, the format and the number of learners. In-house ISMS training is quoted after the free consultation, based on scope and team size.",
       },
       {
         q: "What does the free consultation cover?",
@@ -470,13 +425,10 @@ const pages: UgandaIsoPage[] = [
       {
         heading: "ISO 45001 lead auditor course",
         paragraphs: [
-          "An ISO 45001 lead auditor course gives your health and safety team a shared method for planning an audit, sampling hazardous work, interviewing workers and writing findings a manager can act on. The scheduled course is the " +
-            courseLink(
-              LEAD_AUDITOR_COURSE_PAGES.iso45001.title,
-              LEAD_AUDITOR_COURSE_PAGES.iso45001.path,
-            ) +
-            " already listed on this site. Training is for individuals, who enrol on that course page. The fee is published there and nowhere else, so we are not restating a price here. Implementation for an organisation is quoted.",
-          "A lead auditor course is training for individuals. It does not certify your sites, and a course completion record is not an ISO 45001 certificate. Organisations that need the internal audit programme implemented in-house use the [[/internal-audit-training|internal audit implementation page]], which is quoted. The open course for individuals is the [[/internal-auditor-courses|Internal Auditor Courses page]].",
+          "An ISO 45001 lead auditor course gives your health and safety team a shared method for planning an audit, sampling hazardous work, interviewing workers and writing findings a manager can act on. The course NAM QMS delivers is the " +
+            pecbLink("PECB ISO 45001 Lead Auditor course") +
+            ", PECB-certified training for individuals, priced by quote. Implementation for an organisation is quoted.",
+          "A lead auditor course is training for individuals. It does not certify your sites, and a course completion record is not an ISO 45001 certificate. Organisations that need the internal audit programme implemented in-house use the [[/internal-audit-training|internal audit implementation page]], which is quoted. The open courses for individuals are on the [[/pecb-training-uganda#courses|PECB training page]].",
         ],
       },
       {
@@ -508,12 +460,12 @@ const pages: UgandaIsoPage[] = [
         a: "No. The course is training for individuals. ISO 45001 certification of the organisation is a later audit by an independent certification body. NAM QMS does not issue that certificate. Implementation for the organisation is quoted.",
       },
       {
-        q: "Where is the lead auditor course fee?",
-        a: "On the ISO 45001:2018 Lead Auditor course page, where individuals enrol. Implementation for an organisation is quoted once the sites and the scope are known.",
+        q: "How is the lead auditor course priced?",
+        a: "By quote. Individuals get enrolled on the PECB ISO 45001 Lead Auditor course and we confirm the dates and a quote. Implementation for an organisation is quoted once the sites and the scope are known.",
       },
       {
         q: "Can the course be delivered to our team only?",
-        a: "The scheduled lead auditor course is training for individuals. In-house implementation at your premises is for the organisation and is quoted.",
+        a: "Yes. A PECB course can be run for a group of your staff, on-site or live online, and is quoted. In-house implementation at your premises is for the organisation and is also quoted.",
       },
       {
         q: "Does ISO 45001 replace the Occupational Safety and Health Act?",
@@ -546,7 +498,7 @@ const pages: UgandaIsoPage[] = [
     metaTitle: "ISO 13485 Certification Readiness in Uganda",
     metaDescription:
       "ISO 13485 certification readiness for medical-device organisations in Uganda. Implementation is quoted. NAM QMS does not issue certificates.",
-    eyebrow: "Medical devices — for organisations",
+    eyebrow: "Medical devices, for organisations",
     h1: "Preparing for ISO 13485 certification in Uganda",
     lede:
       "Preparing for ISO 13485 certification in Uganda is a step for organisations in the medical-device chain, not a general badge for every clinic. Training is for individuals. Implementation is for organisations and is quoted. NAM QMS trains the people who design, make, store, distribute, install or service devices, and we prepare the quality system for an independent audit. We do not issue ISO 13485 certificates.",
@@ -561,7 +513,7 @@ const pages: UgandaIsoPage[] = [
       {
         heading: "Training for individuals, implementation for organisations",
         paragraphs: [
-          "Training is for individuals. No ISO 13485 course is published on this website yet, so there is no fee to show here. Individuals who need a published internal auditor course enrol on the [[/internal-auditor-courses|Internal Auditor Courses page]]. Implementation for an organisation is quoted after the free consultation. We work with the people who will run the system: regulatory and quality staff, warehouse and distribution leads, complaint handlers, and internal auditors. The organisational programme is described on the [[/internal-audit-training|internal audit implementation page]].",
+          "Training is for individuals. NAM QMS delivers the [[/pecb-training-uganda#courses|PECB ISO 13485 courses]] as PECB-certified training, priced by quote. Implementation for an organisation is quoted after the free consultation. We work with the people who will run the system: regulatory and quality staff, warehouse and distribution leads, complaint handlers, and internal auditors. The organisational programme is described on the [[/internal-audit-training|internal audit implementation page]].",
         ],
       },
       {
@@ -591,7 +543,7 @@ const pages: UgandaIsoPage[] = [
       },
       {
         q: "Why is there no ISO 13485 price on this page?",
-        a: "This site does not publish an ISO 13485 course fee. Training for individuals will appear on a course page when a course exists. Implementation for an organisation is quoted after the free consultation.",
+        a: "Training and implementation are priced by quote, so no fee is published. Individuals can get enrolled on a PECB ISO 13485 course. Implementation for an organisation is quoted after the free consultation.",
       },
       {
         q: "How is ISO 13485 different from ISO 9001?",
@@ -603,7 +555,7 @@ const pages: UgandaIsoPage[] = [
       },
       {
         q: "Can our distributors and warehouse staff be trained together?",
-        a: "Yes, when they are part of the same organisation. Implementation is quoted for that organisation and follows the procedures those teams will use. A person who wants a scheduled course enrols as an individual when a course page is published.",
+        a: "Yes, when they are part of the same organisation. Implementation is quoted for that organisation and follows the procedures those teams will use. A person who wants a PECB ISO 13485 course enrols as an individual.",
       },
     ],
     closing:
@@ -645,7 +597,9 @@ const pages: UgandaIsoPage[] = [
       {
         heading: "ISO 42001 training for individuals, implementation for organisations",
         paragraphs: [
-          "Training is for individuals: risk, compliance, data, IT and quality professionals who need to understand the standard or audit an AI management system. Implementation is for organisations and institutions. We work with the team that owns your AI systems to set the scope, write the policy, run the risk and impact assessments and build the records an auditor will sample. Implementation is quoted after the free consultation, because the work depends on how many AI systems you run and how you use them.",
+          "Training is for individuals: risk, compliance, data, IT and quality professionals who need to understand the standard or audit an AI management system. NAM QMS delivers the " +
+            pecbLink("PECB ISO/IEC 42001 Lead Auditor and Lead Implementer courses") +
+            " as PECB-certified training. Implementation is for organisations and institutions. We work with the team that owns your AI systems to set the scope, write the policy, run the risk and impact assessments and build the records an auditor will sample. Implementation is quoted after the free consultation, because the work depends on how many AI systems you run and how you use them.",
           "Organisations that already hold [[/iso-27001-certification-uganda|ISO 27001]] have a head start. Document control, internal audit, management review and supplier management carry over. The AI-specific parts, such as impact assessment, data governance for training data and human oversight of automated decisions, still need their own work.",
         ],
       },
@@ -789,7 +743,7 @@ export function organizationJsonLd() {
       height: 586,
     },
     description:
-      "ISO certification consulting and Lead Auditor training across Uganda and East Africa.",
+      "ISO certification consulting across Uganda and East Africa, and PECB-certified training delivered by NAM QMS, a PECB training partner.",
     email: CONTACT.email,
     telephone: CONTACT.phone,
     address: {

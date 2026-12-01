@@ -1,10 +1,12 @@
 // ---------------------------------------------------------------------------
-// POST /api/consult — consulting enquiry form.
+// POST /api/consult: consulting enquiry form.
 //
-// Emails the staff inbox (the part that matters) and then sends the applicant
-// an auto-reply. If only the auto-reply fails, the enquiry has still reached
-// us, so the request succeeds with a note rather than telling the applicant to
-// resubmit (which would create duplicate enquiries).
+// Emails the staff inbox and posts to HubSpot; the enquiry counts as received
+// when either succeeds. Then the applicant gets an auto-reply. If only the
+// auto-reply fails, the enquiry has still reached us, so the request succeeds
+// with a note rather than telling the applicant to resubmit (which would
+// create duplicate enquiries). Spam protection matches /api/apply: a hidden
+// honeypot field and a per-IP rate limit.
 // ---------------------------------------------------------------------------
 
 import { NextRequest, NextResponse } from "next/server";
@@ -15,23 +17,19 @@ import {
   getStaffInbox,
   sendResendEmail,
 } from "@/lib/email";
-import { cleanString, isValidEmail, readJsonObject } from "@/lib/validation";
+import { readJsonObject } from "@/lib/validation";
 import {
   consultHubSpotFields,
   hubSpotConsultFormId,
   logHubSpotResult,
   pageContextFrom,
   submitHubSpotForm,
+  type HubSpotSubmitResult,
 } from "@/lib/hubspot-forms";
+import { isConsultHoneypotTripped, validateConsult } from "@/lib/consult";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
-const LIMITS = {
-  name: 120,
-  company: 160,
-  email: 254,
-  phone: 30,
-  standard: 120,
-  message: 5000,
-} as const;
+const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,47 +38,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid request." }, { status: 400 });
     }
 
-    const name = cleanString(body.name, LIMITS.name);
-    const company = cleanString(body.company, LIMITS.company);
-    const email = cleanString(body.email, LIMITS.email);
-    const phone = cleanString(body.phone, LIMITS.phone);
-    const standard = cleanString(body.standard, LIMITS.standard);
-    const message = cleanString(body.message, LIMITS.message);
+    if (isConsultHoneypotTripped(body)) {
+      return NextResponse.json({ success: true, confirmationEmailSent: true });
+    }
 
-    if (
-      name === null ||
-      company === null ||
-      email === null ||
-      phone === null ||
-      standard === null ||
-      message === null
-    ) {
+    const result = validateConsult(body);
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: "Please correct the highlighted fields.", fieldErrors: result.errors },
+        { status: 400 },
+      );
+    }
+
+    if (limiter.limited(clientIp(req))) {
       return NextResponse.json(
         {
-          error: `One of the fields is too long (message max ${LIMITS.message.toLocaleString()} characters).`,
+          error:
+            "Too many requests from your connection. Please wait a few minutes or message us on WhatsApp.",
         },
-        { status: 400 },
+        { status: 429, headers: { "Retry-After": String(limiter.windowMs / 1000) } },
       );
     }
 
-    const missing: string[] = [];
-    if (!name) missing.push("name");
-    if (!email) missing.push("email");
-    if (!standard) missing.push("standard");
-    if (!message) missing.push("message");
-    if (missing.length) {
-      return NextResponse.json(
-        { error: `Please fill in: ${missing.join(", ")}.` },
-        { status: 400 },
-      );
-    }
-
-    if (!isValidEmail(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 },
-      );
-    }
+    const { name, company, email, phone, standard, message } = result.data;
 
     const staffTo = getStaffInbox();
     const safe = {
@@ -95,8 +75,8 @@ export async function POST(req: NextRequest) {
     // Header-safe subject: strip newlines from user-supplied parts.
     const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ");
     const staffSubject = company
-      ? `New Consulting Enquiry — ${oneLine(standard)} — ${oneLine(company)}`
-      : `New Consulting Enquiry — ${oneLine(standard)}`;
+      ? `New Consulting Enquiry: ${oneLine(standard)} (${oneLine(company)})`
+      : `New Consulting Enquiry: ${oneLine(standard)}`;
 
     const hubspot = submitHubSpotForm({
       formId: hubSpotConsultFormId(),
@@ -115,10 +95,18 @@ export async function POST(req: NextRequest) {
         referer: req.headers.get("referer"),
         hutk: req.cookies.get("hubspotutk")?.value,
       }),
-    }).then((result) => {
-      logHubSpotResult("consult", result);
-      return result;
-    });
+    })
+      .catch(
+        (error: unknown): HubSpotSubmitResult => ({
+          ok: false,
+          status: 0,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      )
+      .then((hubspotResult) => {
+        logHubSpotResult("consult", hubspotResult);
+        return hubspotResult;
+      });
 
     const staff = await sendResendEmail({
       from: getResendNotificationsFrom(),
@@ -145,10 +133,10 @@ export async function POST(req: NextRequest) {
         </div>
       `,
     });
-    await hubspot;
+    const hubspotResult = await hubspot;
 
-    if (!staff.ok) {
-      console.error("[consult] staff email failed:", staff.error);
+    if (!staff.ok) console.error("[consult] staff email failed:", staff.error);
+    if (!staff.ok && !hubspotResult.ok) {
       return NextResponse.json(
         {
           error:
@@ -161,7 +149,7 @@ export async function POST(req: NextRequest) {
     const reply = await sendResendEmail({
       from: getResendFrom(),
       to: email,
-      subject: `We received your enquiry — NAM Quality Management Systems`,
+      subject: `We received your enquiry: NAM Quality Management Systems`,
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; color: #1e293b;">
           <div style="border-left: 4px solid #0d9488; padding-left: 20px; margin-bottom: 32px;">

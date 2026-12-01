@@ -17,7 +17,11 @@ function source(rel: string) {
 
 const PAGE_FILES = [
   "lib/pecb.ts",
+  "lib/pecb-courses.ts",
   "app/pecb-training-uganda/page.tsx",
+  "app/components/PecbCourseCards.tsx",
+  "app/components/PecbEnrolForm.tsx",
+  "app/components/PecbEnrolSection.tsx",
 ];
 
 const FORBIDDEN = [
@@ -36,6 +40,8 @@ const FORBIDDEN = [
   /NAM QMS is accredited/i,
   /we are accredited/i,
   /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u,
+  /\u2014/,
+  /\bIQS\b/,
 ];
 
 describe("PECB partner page", () => {
@@ -44,22 +50,25 @@ describe("PECB partner page", () => {
     expect(PECB_META_TITLE).toBe(
       "PECB Training in Uganda, Africa & Middle East | NAM QMS",
     );
-    expect(PECB_META_DESCRIPTION).toContain("Authorized Training Reseller");
-    expect(PECB_META_DESCRIPTION).toContain("Request a quote");
-    expect(PECB_META_DESCRIPTION).not.toMatch(/\d{2,}/);
+    expect(PECB_META_DESCRIPTION).toContain("PECB training partner");
+    expect(PECB_META_DESCRIPTION).toContain("Get enrolled");
+    expect(PECB_META_DESCRIPTION).not.toMatch(/UGX|USD|\$\s?\d|\d+\s*days?/i);
+    expect(PECB_META_DESCRIPTION.length).toBeLessThanOrEqual(170);
     expect(PECB_TRADEMARK_NOTICE).toBe(
       "PECB is a registered trademark of the PECB Group and is used under license. NAM QMS is an independent training provider; this is not a PECB website.",
     );
   });
 
-  it("calls NAM QMS a PECB partner and keeps pricing by quote", () => {
+  it("calls NAM QMS a PECB training partner and keeps pricing by quote", () => {
     const text = pecbPublicText();
-    expect(text).toMatch(/PECB partner/);
+    expect(text).toMatch(/NAM QMS is a PECB training partner/);
+    expect(text).toMatch(/since November 2026/);
     expect(text).toMatch(/Authorized Training Reseller/);
     expect(text).toMatch(/Pricing is by quote/);
     expect(text).toMatch(/does not certify or accredit/);
     expect(text).toMatch(/Exams and certification are run by PECB/);
-    expect(PECB_FAQS).toHaveLength(8);
+    expect(PECB_FAQS).toHaveLength(9);
+    expect(text).not.toMatch(/\u2014/);
   });
 
   it("emits Service, FAQPage and breadcrumb JSON-LD without a price", () => {
@@ -117,6 +126,6 @@ describe("PECB partner page", () => {
       );
     }
     expect(source("public/llms.txt")).toContain(PECB_TRAINING_PATH);
-    expect(source("public/llms.txt")).toMatch(/PECB partner/);
+    expect(source("public/llms.txt")).toMatch(/PECB training partner/);
   });
 });

@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { withCurrentCohortSeats } from "@/lib/cohort-seats";
-import { formatSeatsRemaining } from "@/lib/seats";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Calendar,
-  Clock,
-  Users,
   ArrowRight,
   ShieldCheck,
   Award,
@@ -15,26 +9,18 @@ import {
   Phone,
   MessageCircle,
 } from "lucide-react";
-import {
-  INDIVIDUAL_PRICE,
-  TEAM_PRICE,
-  TEAM_MIN_SIZE,
-  formatUGX,
-} from "@/lib/pricing";
 import { SITE_NAME, SITE_URL, CONTACT, FREE_CONSULTATION_PATH } from "@/lib/site";
-import { advertisedCourseStart, formatClassDateShort } from "@/lib/schedule";
 import { SECURITY_STANDARDS } from "@/lib/standards";
 import { IMG } from "@/lib/media";
-import { coursePath } from "@/lib/course-slug";
-import { presentCourseCopy } from "@/lib/copy";
 import { UGANDA_ISO_STANDARDS } from "@/lib/uganda-iso";
 import { UGANDA_ISO_HUB_PATH } from "@/lib/uganda-paths";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
+import { PECB_COURSES_HREF, PECB_FEATURED_COURSES } from "@/lib/pecb-courses";
 import { jsonLdHtml } from "@/lib/seo";
 import Footer from "@/app/components/Footer";
+import GetEnrolledButton from "@/app/components/GetEnrolledButton";
+import { PecbCourseGrid } from "@/app/components/PecbCourseCards";
 import SiteNav from "@/app/components/SiteNav";
-
-export const revalidate = 60;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -42,7 +28,7 @@ export const metadata: Metadata = {
     title:
       "Helping Businesses Get ISO Certified in Uganda & East Africa | NAM QMS",
     description:
-      "End-to-end ISO 9001, 14001, 45001 & 22000 certification consulting for organisations across East Africa — plus internationally recognised Lead Auditor training.",
+      "End-to-end ISO 9001, 14001, 45001 & 22000 certification consulting for organisations across East Africa, plus PECB-certified training delivered by NAM QMS.",
     url: "/",
   },
   twitter: {
@@ -50,31 +36,11 @@ export const metadata: Metadata = {
     title:
       "Helping Businesses Get ISO Certified in Uganda & East Africa | NAM QMS",
     description:
-      "End-to-end ISO 9001, 14001, 45001 & 22000 certification consulting across East Africa — plus internationally recognised Lead Auditor training.",
+      "End-to-end ISO 9001, 14001, 45001 & 22000 certification consulting across East Africa, plus PECB-certified training delivered by NAM QMS.",
   },
 };
 
-async function getCourses() {
-  try {
-    const supabase = getSupabaseAdmin();
-    const { data } = await supabase
-      .from("courses")
-      .select("*")
-      .eq("is_active", true)
-      .order("start_date");
-    return (await withCurrentCohortSeats(data || [])).map(presentCourseCopy);
-  } catch (err) {
-    // A public marketing homepage should never fail the whole build/deploy
-    // because a data fetch hiccupped or env vars were missing. Render with no
-    // courses ("No upcoming courses…") and let ISR retry on the next revalidate.
-    console.error("Failed to load courses for homepage:", err);
-    return [];
-  }
-}
-
-export default async function HomePage() {
-  const courses = await getCourses();
-
+export default function HomePage() {
   // Flagship business offer — indexed on the homepage so the higher-value
   // "get your company ISO certified" intent ranks from the root URL.
   const serviceLd = {
@@ -93,7 +59,7 @@ export default async function HomePage() {
       { "@type": "Place", name: "East Africa" },
     ],
     description:
-      "We help businesses across Uganda and East Africa get ISO 9001, 14001, 45001 and 22000 certified — gap analysis, documentation, internal audits and certification-audit preparation, end to end.",
+      "We help businesses across Uganda and East Africa get ISO 9001, 14001, 45001 and 22000 certified: gap analysis, documentation, internal audits and certification-audit preparation, end to end.",
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "ISO certification services",
@@ -106,7 +72,7 @@ export default async function HomePage() {
         "ISO 27001 information security certification",
         "ISO 27701 privacy certification",
         "PCI DSS compliance",
-        "ISO Lead Auditor training",
+        "PECB training (ISO Lead Auditor, Lead Implementer and Foundation)",
       ].map((name) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name },
@@ -198,10 +164,10 @@ export default async function HomePage() {
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
               We take your organisation all the way to ISO 9001, 14001, 45001
-              and 22000 certification — gap analysis, documentation, internal
-              audits and certification-audit preparation, handled end to end. We
-              also run internationally recognised Lead Auditor training for
-              professionals.
+              and 22000 certification: gap analysis, documentation, internal
+              audits and certification-audit preparation, handled end to end.
+              As a PECB training partner, we also deliver PECB-certified
+              training for professionals.
             </p>
             <div
               className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600"
@@ -223,7 +189,7 @@ export default async function HomePage() {
                 Internal Audit Training
               </Link>
               <a href="#training" className="underline underline-offset-4 hover:text-teal-700">
-                Lead Auditor training
+                PECB training
               </a>
             </div>
           </div>
@@ -297,7 +263,7 @@ export default async function HomePage() {
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
               From your first gap analysis to a valid certificate, we manage the
-              whole journey — ISO 9001, 14001, 45001 and 22000. Documentation,
+              whole journey: ISO 9001, 14001, 45001 and 22000. Documentation,
               internal audits and certification-audit preparation, so your team
               can keep running the business.
             </p>
@@ -532,8 +498,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* TRAINING — Lead Auditor training for individuals (demoted from hero so
-          the business intent leads, but still fully indexable and linkable). */}
+      {/* TRAINING: PECB-certified training for individuals and teams. */}
       <section id="training" className="bg-white border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-16 items-center">
           <div>
@@ -546,83 +511,48 @@ export default async function HomePage() {
                 fontFamily: "var(--font-geist-sans), sans-serif",
               }}
             >
-              <Award size={12} /> Internationally Recognised Training
+              <Award size={12} /> PECB training partner
             </div>
             <h2 className="text-4xl font-bold text-slate-900 leading-tight mb-4">
-              Become a certified{" "}
-              <span style={{ color: "#0d9488" }}>ISO Lead Auditor</span>
+              PECB-certified training{" "}
+              <span style={{ color: "#0d9488" }}>delivered by NAM QMS</span>
             </h2>
             <p
               className="text-slate-600 leading-relaxed mb-6"
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
-              Professional Lead Auditor training for ISO 9001, ISO 14001 and ISO
-              45001 — equipping quality and compliance professionals across East
-              Africa. Every enrollment includes study materials, mock audits and
-              exam coaching.
+              NAM QMS is a PECB training partner. We deliver PECB ISO Lead
+              Auditor, Lead Implementer and Foundation courses, starting with
+              ISO 9001, in the classroom in Kampala and live online. Exams and
+              certification are run by PECB.
             </p>
             <div className="flex flex-wrap items-center gap-4">
+              <GetEnrolledButton size="lg" />
               <a
                 href="#courses"
-                className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-md font-medium transition-colors"
-                style={{
-                  backgroundColor: "#0d9488",
-                  fontFamily: "var(--font-geist-sans), sans-serif",
-                }}
-              >
-                View upcoming courses <ArrowRight size={16} />
-              </a>
-              <a
-                href="#pricing"
                 className="text-slate-600 text-sm underline underline-offset-4"
                 style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
               >
-                See training pricing
+                View PECB courses
               </a>
               <Link
                 href={PECB_TRAINING_PATH}
                 className="text-slate-600 text-sm underline underline-offset-4"
                 style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
               >
-                PECB training, by quote
+                How PECB training works
               </Link>
             </div>
           </div>
 
-          {/* Training visual + stats panel */}
-          <div className="space-y-4">
-            <Image
-              src={IMG.implementationTraining.src}
-              width={IMG.implementationTraining.width}
-              height={IMG.implementationTraining.height}
-              alt={IMG.implementationTraining.alt}
-              sizes="(max-width: 768px) 100vw, 40vw"
-              className="w-full h-auto rounded-lg border border-slate-200 object-cover"
-            />
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { value: "500+", label: "Auditors Trained" },
-                { value: "10+", label: "Years Experience" },
-                { value: "3", label: "ISO Standards" },
-                { value: "98%", label: "Pass Rate" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="border border-slate-200 rounded-lg p-6"
-                >
-                  <div className="text-3xl font-bold text-slate-900 mb-1">
-                    {stat.value}
-                  </div>
-                  <div
-                    className="text-sm text-slate-500"
-                    style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                  >
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Image
+            src={IMG.implementationTraining.src}
+            width={IMG.implementationTraining.width}
+            height={IMG.implementationTraining.height}
+            alt={IMG.implementationTraining.alt}
+            sizes="(max-width: 768px) 100vw, 40vw"
+            className="w-full h-auto rounded-lg border border-slate-200 object-cover"
+          />
         </div>
       </section>
 
@@ -636,18 +566,18 @@ export default async function HomePage() {
             {[
               {
                 icon: <Award size={22} className="text-teal-600" />,
-                title: "Practising auditors",
-                desc: "Lead tutors are practising auditors. Courses include mock audits and exam coaching.",
+                title: "PECB training partner",
+                desc: "Training follows the official PECB courses. PECB runs the exams and issues the certifications.",
               },
               {
                 icon: <Globe size={22} className="text-teal-600" />,
                 title: "East Africa Focused",
-                desc: "Course content and case studies are drawn from real East African industries — manufacturing, construction, and public sector.",
+                desc: "Consulting and training for organisations across Uganda and East Africa, on-site or live online.",
               },
               {
                 icon: <ShieldCheck size={22} className="text-teal-600" />,
-                title: "Exam Support Included",
-                desc: "Every enrollment includes pre-exam coaching, mock audits, and access to our resource library for 6 months.",
+                title: "Free consultation",
+                desc: "Not sure which standard or course fits? Book a free consultation and we will help you choose.",
               },
             ].map((item) => (
               <div
@@ -667,227 +597,39 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
       {/* COURSES */}
-      <section id="courses" className="bg-white border-b border-slate-100">
+      <section id="courses" className="scroll-mt-24 bg-white border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-6 py-20">
-          <div className="mb-12">
-            <h2 className="text-3xl font-bold text-slate-900">
-              Upcoming Courses
+          <div className="mb-12 max-w-3xl">
+            <h2 className="text-3xl font-bold text-slate-900 mb-3">
+              PECB courses
             </h2>
-          </div>
-          {courses.length === 0 && (
-            <div
-              className="border border-slate-200 rounded-lg p-12 text-center text-slate-500"
+            <p
+              className="text-slate-500"
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
-              No upcoming courses are scheduled right now. Please check back
-              soon.
-            </div>
-          )}
-          <div className="grid md:grid-cols-3 gap-6">
-            {courses.map((course) => (
-              <div
-                key={course.id}
-                className="group relative border border-slate-200 rounded-lg overflow-hidden bg-white transition-all duration-200 hover:shadow-lg hover:-translate-y-1 hover:border-teal-200"
-              >
-                {/* Whole-card overlay link to the course description. Sits below
-                    the Enroll button (which is z-10) so both are clickable. */}
-                <Link
-                  href={coursePath(course)}
-                  className="absolute inset-0 z-0"
-                  aria-label={`View ${course.title}`}
-                />
-                {/* Card top accent */}
-                <div
-                  className="h-1 w-full"
-                  style={{ backgroundColor: "#0d9488" }}
-                />
-                <div className="p-6">
-                  <span
-                    className="text-xs font-medium px-2 py-1 rounded border mb-4 inline-block"
-                    style={{
-                      backgroundColor: "#f0fdfa",
-                      borderColor: "#99f6e4",
-                      color: "#0f766e",
-                      fontFamily: "var(--font-geist-sans), sans-serif",
-                    }}
-                  >
-                    {course.standard}
-                  </span>
-                  <h3 className="font-bold text-slate-900 text-lg mb-1 group-hover:text-teal-700 transition-colors">
-                    {course.title}
-                  </h3>
-                  <p
-                    className="text-slate-500 text-sm mb-5 leading-relaxed line-clamp-3"
-                    style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                  >
-                    {course.description}
-                  </p>
-                  <div className="space-y-2 mb-6">
-                    <div
-                      className="flex items-center gap-2 text-sm text-slate-500"
-                      style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                    >
-                      <Calendar size={14} className="text-teal-600 shrink-0" />
-                      {formatClassDateShort(advertisedCourseStart(course.start_date))}
-                    </div>
-                    <div
-                      className="flex items-center gap-2 text-sm text-slate-500"
-                      style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                    >
-                      <Clock size={14} className="text-teal-600 shrink-0" />
-                      {course.duration_days} days · {course.format}
-                    </div>
-                    <div
-                      className="flex items-center gap-2 text-sm text-slate-500"
-                      style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                    >
-                      <Users size={14} className="text-teal-600 shrink-0" />
-                      {formatSeatsRemaining(course.seats_total - course.seats_taken)}
-                    </div>
-                  </div>
-                  <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
-                    <div>
-                      <div className="text-xl font-bold text-slate-900">
-                        {formatUGX(INDIVIDUAL_PRICE)}
-                      </div>
-                      <div
-                        className="text-xs text-teal-600"
-                        style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-                      >
-                        {formatUGX(TEAM_PRICE)} for teams of {TEAM_MIN_SIZE}+
-                      </div>
-                    </div>
-                    <Link
-                      href={`/enroll/${course.id}`}
-                      className="relative z-10 inline-flex items-center gap-1 text-white text-sm px-4 py-2 rounded-md font-medium transition-colors hover:brightness-95"
-                      style={{
-                        backgroundColor: "#0d9488",
-                        fontFamily: "var(--font-geist-sans), sans-serif",
-                      }}
-                    >
-                      Enroll <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
+              PECB-certified training delivered by NAM QMS. Each course links
+              to its official page on pecb.com. Get enrolled and we will
+              confirm the next dates, the format and a quote.
+            </p>
           </div>
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section id="pricing" className="bg-slate-50 border-b border-slate-100">
-        <div className="max-w-4xl mx-auto px-6 py-20 text-center">
-          <h2 className="text-3xl font-bold text-slate-900 mb-4">
-            Simple, transparent pricing
-          </h2>
-          <p
-            className="text-slate-500 mb-12"
-            style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-          >
-            No hidden fees. All materials, meals, and certification included.
-          </p>
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Individual */}
-            <div className="bg-white border border-slate-200 rounded-lg p-8 text-left">
-              <h3 className="font-bold text-slate-900 text-lg mb-1">
-                Individual
-              </h3>
-              <p
-                className="text-sm text-slate-500 mb-6"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                For professionals enrolling independently
-              </p>
-              <div className="text-4xl font-bold text-slate-900 mb-1">
-                {formatUGX(INDIVIDUAL_PRICE)}
-              </div>
-              <div
-                className="text-sm text-slate-500 mb-6"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                per person
-              </div>
-              <ul
-                className="space-y-2 text-sm text-slate-600"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                {[
-                  "Course materials included",
-                  "Lunch and refreshments",
-                  "Certificate of completion",
-                  "6 months resource access",
-                ].map((f) => (
-                  <li key={f} className="flex items-center gap-2">
-                    <ShieldCheck size={14} className="text-teal-600 shrink-0" />{" "}
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* Team */}
-            <div
-              className="border-2 rounded-lg p-8 text-left relative"
-              style={{ borderColor: "#0d9488", backgroundColor: "#f0fdfa" }}
-            >
-              <div
-                className="absolute top-4 right-4 text-xs font-medium px-2 py-1 rounded-full text-white"
-                style={{
-                  backgroundColor: "#0d9488",
-                  fontFamily: "var(--font-geist-sans), sans-serif",
-                }}
-              >
-                Best Value
-              </div>
-              <h3 className="font-bold text-slate-900 text-lg mb-1">
-                Team / Organisation
-              </h3>
-              <p
-                className="text-sm text-slate-500 mb-6"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                For companies enrolling {TEAM_MIN_SIZE} or more people
-              </p>
-              <div className="text-4xl font-bold text-slate-900 mb-1">
-                {formatUGX(TEAM_PRICE)}
-              </div>
-              <div
-                className="text-sm text-slate-500 mb-6"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                per person · minimum {TEAM_MIN_SIZE}
-              </div>
-              <ul
-                className="space-y-2 text-sm text-slate-600"
-                style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
-              >
-                {[
-                  "Everything in Individual",
-                  "Dedicated account manager",
-                  "Group invoice issued",
-                  "Priority seat reservation",
-                ].map((f) => (
-                  <li key={f} className="flex items-center gap-2">
-                    <ShieldCheck size={14} className="text-teal-600 shrink-0" />{" "}
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <PecbCourseGrid courses={PECB_FEATURED_COURSES} />
           <p
             className="text-sm text-slate-500 mt-8"
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
-            Lead Auditor course fees are shown above.{" "}
+            Foundation, Lead Implementer and Lead Auditor courses are also
+            available for ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001,
+            ISO/IEC 42001 and ISO 13485. ISO/IEC 17025 has Foundation, Lead
+            Implementer and Lead Assessor courses.{" "}
             <Link
-              href={PECB_TRAINING_PATH}
+              href={PECB_COURSES_HREF}
               className="text-teal-700 font-medium underline underline-offset-2"
             >
-              PECB training
-            </Link>{" "}
-            is by quote.
+              See all PECB courses
+            </Link>
+            .
           </p>
         </div>
       </section>

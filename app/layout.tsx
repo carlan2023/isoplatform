@@ -23,18 +23,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ISO Certification in Uganda & Lead Auditor Training | NAM QMS",
+    default: "ISO Certification in Uganda & PECB Training | NAM QMS",
     template: `%s | NAM QMS`,
   },
   description:
-    "Get your business ISO 9001, 14001, 45001 & 22000 certified across Uganda & East Africa — gap analysis, documentation and audit prep, end to end.",
+    "Get your business ISO 9001, 14001, 45001 & 22000 certified across Uganda & East Africa: gap analysis, documentation and audit prep, end to end.",
   keywords: [
     "ISO certification Uganda",
     "ISO certification East Africa",
     "ISO 9001 certification",
     "ISO certification consulting",
     "get ISO certified",
-    "ISO Lead Auditor training",
+    "PECB training Uganda",
+    "PECB ISO 9001 Lead Auditor",
   ],
   applicationName: SITE_NAME,
   manifest: "/site.webmanifest",

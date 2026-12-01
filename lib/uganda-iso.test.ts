@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { courseSlug } from "./course-slug";
+import { PECB_COURSES_HREF } from "./pecb-courses";
 import {
   FREE_CONSULTATION_PATH,
-  LEAD_AUDITOR_COURSE_PAGES,
   UGANDA_ISO_PAGES,
   organizationJsonLd,
   ugandaIsoHeadings,
@@ -111,19 +110,18 @@ describe("Uganda ISO landing pages", () => {
     }
   });
 
-  it("points Lead Auditor fees at the published course slugs", () => {
-    expect(LEAD_AUDITOR_COURSE_PAGES.iso9001.path).toBe(
-      `/courses/${courseSlug("ISO 9001:2015 Lead Auditor")}`,
-    );
-    expect(LEAD_AUDITOR_COURSE_PAGES.iso14001.path).toBe(
-      "/courses/iso-14001-2015-lead-auditor",
-    );
-    expect(LEAD_AUDITOR_COURSE_PAGES.iso27001.path).toBe(
-      "/courses/iso-27001-2022-lead-auditor",
-    );
-    expect(LEAD_AUDITOR_COURSE_PAGES.iso45001.path).toBe(
-      "/courses/iso-45001-2018-lead-auditor",
-    );
+  it("points individual training at the PECB courses, priced by quote", () => {
+    for (const page of UGANDA_ISO_PAGES) {
+      const raw = page.sections
+        .flatMap((section) => section.paragraphs)
+        .join("\n");
+      const text = ugandaIsoPlainText(page);
+      expect(raw, page.path).toContain(`[[${PECB_COURSES_HREF}|`);
+      expect(raw, page.path).not.toMatch(/\[\[\/courses\//);
+      expect(raw, page.path).not.toContain("/internal-auditor-courses");
+      expect(text, page.path).not.toMatch(/fee is on|fees? (are|is|stay) on|published there/i);
+      expect(text, page.path).not.toMatch(/\u2014/);
+    }
   });
 
   it("does not describe the ISO 13485 page as an ISO 9001 Lead Auditor course", () => {
@@ -137,7 +135,7 @@ describe("Uganda ISO landing pages", () => {
     expect(text).not.toMatch(/ISO 9001:2015/);
     expect(paragraphs.join("\n")).not.toContain("${");
     expect(paragraphs.join("\n")).toContain(
-      "[[/internal-auditor-courses|Internal Auditor Courses page]]",
+      `[[${PECB_COURSES_HREF}|PECB ISO 13485 courses]]`,
     );
     expect(text).toMatch(/Training is for individuals/i);
     expect(text).toMatch(/Implementation is for organisations and is quoted/i);

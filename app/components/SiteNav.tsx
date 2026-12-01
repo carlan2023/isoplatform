@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
+import { PECB_COURSES_HREF, pecbEnrolHref } from "@/lib/pecb-courses";
 import { SITE_NAME } from "@/lib/site";
 import { UGANDA_ISO_HUB_PATH } from "@/lib/uganda-paths";
 
@@ -18,21 +19,21 @@ const NAV_BEFORE = [
   { label: "ISO in Uganda", href: UGANDA_ISO_HUB_PATH },
 ] as const;
 
-const NAV_AFTER = [
-  { label: "Why Us", href: "/#why" },
-  { label: "Pricing", href: "/#pricing" },
-] as const;
+const NAV_AFTER = [{ label: "Why Us", href: "/#why" }] as const;
 
-/** Training menu: Lead Auditor courses, in-house internal audit, then PECB. */
+/** Training menu: PECB training first, then in-house internal audit. */
 const TRAINING_LINKS = [
-  { label: "Lead Auditor courses", href: "/#courses" },
-  { label: "Internal Audit Training", href: "/internal-audit-training" },
   { label: "PECB Training", href: PECB_TRAINING_PATH },
+  { label: "PECB courses", href: PECB_COURSES_HREF },
+  { label: "Get enrolled", href: pecbEnrolHref() },
+  { label: "Internal Audit Training", href: "/internal-audit-training" },
 ] as const;
 
 function onTrainingSection(pathname: string) {
   return (
-    pathname === "/internal-audit-training" || pathname === PECB_TRAINING_PATH
+    pathname === "/internal-audit-training" ||
+    pathname === "/internal-auditor-courses" ||
+    pathname === PECB_TRAINING_PATH
   );
 }
 
@@ -97,7 +98,7 @@ export default function SiteNav() {
       className="border-b border-slate-200 bg-white sticky top-0 z-50"
     >
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
-        <Link href="/" aria-label={`${SITE_NAME} — home`} onClick={close}>
+        <Link href="/" aria-label={`${SITE_NAME} home`} onClick={close}>
           <Image
             src="/nam-qms-logo.png"
             alt={SITE_NAME}

@@ -9,19 +9,29 @@ export const PECB_META_TITLE =
   "PECB Training in Uganda, Africa & Middle East | NAM QMS";
 
 export const PECB_META_DESCRIPTION =
-  "NAM QMS is a PECB Authorized Training Reseller delivering classroom and live-online PECB training courses (1 to 5 days) in Uganda, Africa and the Middle East. Request a quote.";
+  "PECB-certified training delivered by NAM QMS, a PECB training partner: ISO Lead Auditor, Lead Implementer and Foundation courses in Uganda and online. Get enrolled.";
 
 export const PECB_HEADING =
   "PECB Training in Uganda, Africa and the Middle East";
 
 export const PECB_INTRO =
-  "NAM QMS is a PECB partner and a PECB Authorized Training Reseller. We deliver PECB training courses for ISO standards and other frameworks, in the classroom in Kampala and live online, to learners in Uganda, across Africa and in the Middle East.";
+  "NAM QMS is a PECB training partner and a PECB Authorized Training Reseller. We deliver PECB-certified training for ISO standards, in the classroom in Kampala and live online, to learners in Uganda, across Africa and in the Middle East.";
+
+export const PECB_PARTNER_SINCE =
+  "NAM QMS has been a PECB training partner since November 2026.";
+
+export const PECB_COURSES_HEADING = "PECB courses delivered by NAM QMS";
+
+export const PECB_COURSES_LEAD =
+  "Each course follows the official PECB course outline. Open a course on pecb.com for its full description, or get enrolled and we will confirm the next dates, the format and a quote.";
+
+export const PECB_ENROL_HEADING = "Get enrolled";
 
 export const PECB_TRADEMARK_NOTICE =
   "PECB is a registered trademark of the PECB Group and is used under license. NAM QMS is an independent training provider; this is not a PECB website.";
 
 export const PECB_QUOTE_LEAD =
-  "Tell us the course you're interested in, the number of learners and your preferred format.";
+  "Tell us the course you're interested in and your preferred format. We will reply with the next dates and a quote.";
 
 export const PECB_INCLUDED = [
   "PECB training courses of 1 to 5 days, delivered in the classroom or live online.",
@@ -33,9 +43,9 @@ export const PECB_INCLUDED = [
 export const PECB_STEPS = [
   {
     n: "01",
-    title: "Request a quote",
+    title: "Get enrolled",
     detail:
-      "Tell us the course, the number of learners and your preferred dates and format (classroom or live online).",
+      "Send the enrolment form with the course you want and your preferred format (online live or on-site).",
   },
   {
     n: "02",
@@ -44,7 +54,7 @@ export const PECB_STEPS = [
   },
   {
     n: "03",
-    title: "Enrol",
+    title: "Confirm your place",
     detail: "Each learner is registered for the course.",
   },
   {
@@ -78,11 +88,15 @@ export const PECB_AUDIENCE = [
 export const PECB_FAQS = [
   {
     q: "Where can I get PECB training in Uganda?",
-    a: "NAM QMS is a PECB partner and a PECB Authorized Training Reseller that delivers PECB training courses in Uganda, in the classroom in Kampala and live online.",
+    a: "NAM QMS is a PECB training partner and a PECB Authorized Training Reseller that delivers PECB-certified training in Uganda, in the classroom in Kampala and live online.",
+  },
+  {
+    q: "Which PECB courses can I enrol on?",
+    a: "Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001, ISO/IEC 42001 and ISO 13485, and Foundation, Lead Implementer and Lead Assessor courses for ISO/IEC 17025. Each course links to its official page on pecb.com. For another standard, choose Other in the enrolment form.",
   },
   {
     q: "Can I take a PECB Lead Auditor course in Kampala?",
-    a: "Yes, where PECB offers a Lead Auditor course for the standard you need. NAM QMS delivers it in Kampala or live online. Request a quote to confirm the next dates.",
+    a: "Yes, where PECB offers a Lead Auditor course for the standard you need. NAM QMS delivers it in Kampala or live online. Send the enrolment form and we will confirm the next dates.",
   },
   {
     q: "Do you offer PECB training outside Uganda?",
@@ -94,7 +108,7 @@ export const PECB_FAQS = [
   },
   {
     q: "How much does PECB training cost with NAM QMS?",
-    a: "Pricing is by quote and depends on the course, format and number of learners. Request a quote for exact pricing.",
+    a: "Pricing is by quote and depends on the course, format and number of learners. Send the enrolment form and we will reply with a quote.",
   },
   {
     q: "Who runs the PECB exam and issues the certificate?",
@@ -102,11 +116,11 @@ export const PECB_FAQS = [
   },
   {
     q: "Is NAM QMS a certification or accreditation body?",
-    a: "No. NAM QMS is a training provider, a PECB partner and a PECB Authorized Training Reseller. It does not certify or accredit organisations or people.",
+    a: "No. NAM QMS is a training provider, a PECB training partner and a PECB Authorized Training Reseller. It does not certify or accredit organisations or people.",
   },
   {
     q: "Can you train our whole team?",
-    a: "Yes. We can run a PECB course for a group of your staff, in the classroom or live online. Contact us for a quote.",
+    a: "Yes. We can run a PECB course for a group of your staff, on-site or live online. Get enrolled with the course and mention the number of learners, and we will send a quote.",
   },
 ] as const;
 
@@ -117,6 +131,10 @@ export function pecbPublicText(): string {
     PECB_META_DESCRIPTION,
     PECB_HEADING,
     PECB_INTRO,
+    PECB_PARTNER_SINCE,
+    PECB_COURSES_HEADING,
+    PECB_COURSES_LEAD,
+    PECB_ENROL_HEADING,
     PECB_QUOTE_LEAD,
     PECB_TRADEMARK_NOTICE,
     ...PECB_INCLUDED,

@@ -43,7 +43,7 @@ const STEPS = [
   {
     icon: FileText,
     title: "We review & send a quotation",
-    desc: "Our team reviews your details and sends a tailored quotation — typically within 2 business days.",
+    desc: "Our team reviews your details and sends a tailored quotation, typically within 2 business days.",
   },
   {
     icon: Rocket,
@@ -128,7 +128,7 @@ export default async function ApplyPage({
           <div className="rounded-xl p-6 border border-teal-200 bg-teal-50" style={sans}>
             <p className="text-sm text-teal-900 font-semibold mb-1">Prefer to talk first?</p>
             <p className="text-sm text-teal-800 mb-3">
-              Chat with our team on WhatsApp — we&apos;re happy to help you
+              Chat with our team on WhatsApp. We&apos;re happy to help you
               work out your scope.
             </p>
             <a
