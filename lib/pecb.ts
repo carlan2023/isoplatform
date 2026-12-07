@@ -73,7 +73,7 @@ export const PECB_QUOTE_LEAD =
   "Tell us the course you're interested in and your preferred format. We will reply with the next dates and a quote.";
 
 export const PECB_INCLUDED = [
-  "PECB training courses of 1 to 5 days, delivered in the classroom or live online.",
+  "PECB training courses of 2 to 5 days, delivered in the classroom or live online.",
   "Courses covering ISO standards and other management system frameworks.",
   "PECB course materials, as provided by PECB.",
   "Guidance on PECB exam and certification steps. Exams and certification are run by PECB, not by NAM QMS.",
@@ -167,7 +167,7 @@ export const PECB_FAQS = [
   },
   {
     q: "How long are PECB training courses?",
-    a: "PECB courses run from 1 to 5 days, depending on the course.",
+    a: "Per the PECB brochures, Foundation and Transition courses take 2 days, the ISO 31000 Risk Manager course takes 3 days, and Lead Auditor, Lead Implementer and the other lead courses take 5 days. The ISO/TS 31050 Emerging Risks Manager course takes 2 days.",
   },
   {
     q: "How much does PECB training cost with NAM QMS?",
