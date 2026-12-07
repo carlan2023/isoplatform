@@ -15,7 +15,13 @@ import { IMG } from "@/lib/media";
 import { UGANDA_ISO_STANDARDS } from "@/lib/uganda-iso";
 import { UGANDA_ISO_HUB_PATH } from "@/lib/uganda-paths";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
-import { PECB_COURSES_HREF, PECB_FEATURED_COURSES } from "@/lib/pecb-courses";
+import {
+  PECB_BROCHURES_PATH,
+  PECB_COURSES_HREF,
+  PECB_EXAM_HREF,
+  PECB_FEATURED_COURSES,
+  PECB_LEAD_AUDITOR_COURSES,
+} from "@/lib/pecb-courses";
 import { jsonLdHtml } from "@/lib/seo";
 import Footer from "@/app/components/Footer";
 import GetEnrolledButton from "@/app/components/GetEnrolledButton";
@@ -603,14 +609,15 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-6 py-20">
           <div className="mb-12 max-w-3xl">
             <h2 className="text-3xl font-bold text-slate-900 mb-3">
-              PECB courses
+              PECB training courses in Uganda
             </h2>
             <p
               className="text-slate-500"
               style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
             >
-              PECB-certified training delivered by NAM QMS. Each course links
-              to its official page on pecb.com. Get enrolled and we will
+              PECB-certified training delivered by NAM QMS in Kampala and live
+              online. Each course has its own page, the official PECB brochure
+              where available and a link to pecb.com. Get enrolled and we will
               confirm the next dates, the format and a quote.
             </p>
           </div>
@@ -619,18 +626,50 @@ export default function HomePage() {
             className="text-sm text-slate-500 mt-8"
             style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
           >
-            Foundation, Lead Implementer and Lead Auditor courses are also
-            available for ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001,
-            ISO/IEC 42001 and ISO 13485. ISO/IEC 17025 has Foundation, Lead
-            Implementer and Lead Assessor courses.{" "}
+            PECB courses are also available for ISO 14001, ISO 45001, ISO
+            22000, ISO/IEC 27001, ISO/IEC 42001, ISO 13485, ISO/IEC 17025, ISO
+            22301, ISO 31000, ISO/TS 31050, ISO 37001, ISO 18788, ISO 21502,
+            ISO/IEC 20000 and ISO/IEC 27701.{" "}
             <Link
               href={PECB_COURSES_HREF}
               className="text-teal-700 font-medium underline underline-offset-2"
             >
               See all PECB courses
             </Link>
+            ,{" "}
+            <Link
+              href={PECB_EXAM_HREF}
+              className="text-teal-700 font-medium underline underline-offset-2"
+            >
+              PECB exam and certification
+            </Link>{" "}
+            and{" "}
+            <Link
+              href={PECB_BROCHURES_PATH}
+              className="text-teal-700 font-medium underline underline-offset-2"
+            >
+              PECB course brochures (PDF)
+            </Link>
             .
           </p>
+          <h3 className="text-lg font-bold text-slate-900 mt-10 mb-3">
+            PECB Lead Auditor courses in Uganda
+          </h3>
+          <ul
+            className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+            style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
+          >
+            {PECB_LEAD_AUDITOR_COURSES.map((course) => (
+              <li key={course.slug}>
+                <Link
+                  href={course.path}
+                  className="text-teal-700 underline underline-offset-2 hover:text-teal-800"
+                >
+                  {course.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

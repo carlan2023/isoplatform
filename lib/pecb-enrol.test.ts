@@ -12,6 +12,7 @@ import {
   validatePecbEnrolment,
   type PecbEnrolment,
 } from "./pecb-enrol";
+import { PECB_COURSES } from "./pecb-courses";
 import { deliverPecbEnrolment } from "./pecb-enrol-delivery";
 import {
   buildPecbEnrolApplicantEmail,
@@ -135,6 +136,14 @@ describe("standard and level options", () => {
       "ISO/IEC 42001",
       "ISO 13485",
       "ISO/IEC 17025",
+      "ISO 22301",
+      "ISO 31000",
+      "ISO/TS 31050",
+      "ISO 37001",
+      "ISO 18788",
+      "ISO 21502",
+      "ISO/IEC 20000",
+      "ISO/IEC 27701",
       "Other standard",
     ]);
   });
@@ -143,6 +152,7 @@ describe("standard and level options", () => {
     expect(pecbLevelOptions("")).toEqual([]);
     expect(pecbLevelOptions("iso-9001").map((item) => item.label)).toEqual([
       "Foundation",
+      "Transition",
       "Lead Implementer",
       "Lead Auditor",
       "Not sure yet",
@@ -151,6 +161,16 @@ describe("standard and level options", () => {
       "Foundation",
       "Lead Implementer",
       "Lead Assessor",
+      "Not sure yet",
+    ]);
+    expect(pecbLevelOptions("iso-31000").map((item) => item.label)).toEqual([
+      "Foundation",
+      "Risk Manager",
+      "Lead Risk Manager",
+      "Not sure yet",
+    ]);
+    expect(pecbLevelOptions("iso-21502").map((item) => item.label)).toEqual([
+      "Lead Project Manager",
       "Not sure yet",
     ]);
     expect(pecbLevelOptions("other").map((item) => item.value)).toEqual([
@@ -167,6 +187,23 @@ describe("standard and level options", () => {
       level: "lead-implementer",
     });
     expect(pecbSelectionFor("nope")).toBeUndefined();
+  });
+
+  it("prefills and accepts every course from its ?course= slug", () => {
+    for (const course of PECB_COURSES) {
+      const selection = pecbSelectionFor(course.slug);
+      expect(selection, course.slug).toBeDefined();
+      expect(PECB_STANDARD_OPTIONS.map((item) => item.value)).toContain(selection!.standard);
+      expect(pecbLevelOptions(selection!.standard).map((item) => item.value)).toContain(
+        selection!.level,
+      );
+      const data = enrolment(selection);
+      expect(data.course?.slug, course.slug).toBe(course.slug);
+      expect(pecbRequestTitle(data)).toBe(course.title);
+      expect(enrolment({ standard: "", level: "", course: course.slug }).course?.slug).toBe(
+        course.slug,
+      );
+    }
   });
 });
 

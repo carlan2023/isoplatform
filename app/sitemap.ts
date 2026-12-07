@@ -5,6 +5,13 @@ import { abs, FREE_CONSULTATION_PATH } from "@/lib/site";
 import { STANDARDS } from "@/lib/standards";
 import { coursePath } from "@/lib/course-slug";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
+import {
+  PECB_BROCHURES_PATH,
+  PECB_COURSES,
+  PECB_COURSES_WITH_BROCHURES,
+  pecbLeadAuditorFor,
+} from "@/lib/pecb-courses";
+import { showTrainingPrices } from "@/lib/training-display";
 import { UGANDA_ISO_HUB_PATH, ugandaIsoSitemapPaths } from "@/lib/uganda-iso";
 
 // Regenerate alongside the ISR pages so newly published courses appear.
@@ -40,6 +47,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    ...PECB_COURSES.map((course) => ({
+      url: abs(course.path),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    {
+      url: abs(PECB_BROCHURES_PATH),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    ...PECB_COURSES_WITH_BROCHURES.map((course) => ({
+      url: abs(course.brochure),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    })),
     // Per-standard certification landing pages (ISO 27001, 27701, PCI DSS…).
     ...STANDARDS.map((s) => ({
       url: abs(`/certifications/${s.slug}`),
@@ -75,11 +97,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = getSupabaseAdmin();
     const { data } = await supabase
       .from("courses")
-      .select("title")
+      .select("title, standard")
       .eq("is_active", true);
     const seen = new Set<string>();
     courseRoutes = [];
+    const pricesShown = showTrainingPrices();
     for (const course of data || []) {
+      // While fees are hidden these pages canonicalise to the PECB course page.
+      if (!pricesShown && pecbLeadAuditorFor(`${course.standard ?? ""} ${course.title}`)) {
+        continue;
+      }
       const url = abs(coursePath(course));
       if (seen.has(url)) continue;
       seen.add(url);
