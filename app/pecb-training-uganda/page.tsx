@@ -20,6 +20,9 @@ import {
   PECB_COURSES_HEADING,
   PECB_COURSES_LEAD,
   PECB_ENROL_HEADING,
+  PECB_EXAM_HEADING,
+  PECB_EXAM_LEAD,
+  PECB_EXAM_POINTS,
   PECB_FAQS,
   PECB_HEADING,
   PECB_INCLUDED,
@@ -33,8 +36,11 @@ import {
   PECB_TRAINING_PATH,
   pecbPageJsonLd,
 } from "@/lib/pecb";
+import Link from "next/link";
 import {
+  PECB_BROCHURES_PATH,
   PECB_COURSES_SECTION_ID,
+  PECB_EXAM_SECTION_ID,
   PECB_INDIVIDUALS_URL,
   pecbCourseListJsonLd,
   pecbCoursesByStandard,
@@ -200,6 +206,17 @@ export default function PecbTrainingPage() {
           </p>
           <PecbStandardCourseGroups groups={pecbCoursesByStandard()} />
           <p className="text-sm text-slate-500 mt-8" style={sans}>
+            Download the official PECB brochures for these courses on the{" "}
+            <Link
+              href={PECB_BROCHURES_PATH}
+              className="font-medium underline underline-offset-2"
+              style={{ color: "#0f766e" }}
+            >
+              PECB course brochures (PDF)
+            </Link>{" "}
+            page.
+          </p>
+          <p className="text-sm text-slate-500 mt-3" style={sans}>
             Looking for another PECB course? See the full{" "}
             <a
               href={PECB_INDIVIDUALS_URL}
@@ -212,6 +229,39 @@ export default function PecbTrainingPage() {
             </a>{" "}
             and name it in your enrolment request.
           </p>
+        </div>
+      </section>
+
+      <section
+        id={PECB_EXAM_SECTION_ID}
+        className="scroll-mt-24 bg-white border-b border-slate-100"
+      >
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">
+            {PECB_EXAM_HEADING}
+          </h2>
+          <p
+            className="text-slate-600 leading-relaxed max-w-3xl mb-10"
+            style={sans}
+          >
+            {PECB_EXAM_LEAD}
+          </p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PECB_EXAM_POINTS.map((item) => (
+              <article
+                key={item.title}
+                className="border border-slate-200 rounded-lg p-6 bg-white"
+              >
+                <h3 className="font-bold text-slate-900 mb-2">{item.title}</h3>
+                <p
+                  className="text-sm text-slate-700 leading-relaxed"
+                  style={sans}
+                >
+                  {item.detail}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

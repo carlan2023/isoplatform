@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, FileDown } from "lucide-react";
 import GetEnrolledButton from "@/app/components/GetEnrolledButton";
 import {
   PECB_LEVEL_BLURB,
@@ -8,6 +9,35 @@ import {
 } from "@/lib/pecb-courses";
 
 const sans = { fontFamily: "var(--font-geist-sans), sans-serif" } as const;
+
+/** Opens the official PECB brochure. The link text names the course for screen readers and search. */
+export function PecbBrochureLink({
+  course,
+  className = "",
+  visibleTitle = false,
+}: {
+  course: Pick<PecbCourse, "title" | "brochure">;
+  className?: string;
+  /** Show the course name in the visible text, not only to screen readers. */
+  visibleTitle?: boolean;
+}) {
+  if (!course.brochure) return null;
+  return (
+    <a
+      href={course.brochure}
+      type="application/pdf"
+      className={`inline-flex items-center gap-1 text-sm font-medium text-teal-700 underline underline-offset-4 hover:text-teal-800 ${className}`}
+      style={sans}
+    >
+      <FileDown size={13} aria-hidden="true" />
+      <span>
+        Download{" "}
+        <span className={visibleTitle ? undefined : "sr-only"}>{course.title} </span>
+        brochure (PDF)
+      </span>
+    </a>
+  );
+}
 
 export function PecbCourseCard({ course }: { course: PecbCourse }) {
   return (
@@ -30,10 +60,24 @@ export function PecbCourseCard({ course }: { course: PecbCourse }) {
             PECB {course.level}
           </span>
         </div>
-        <h3 className="font-bold text-slate-900 text-lg mb-2">{course.title}</h3>
-        <p className="text-slate-500 text-sm mb-6 leading-relaxed flex-1" style={sans}>
+        <h3 className="font-bold text-slate-900 text-lg mb-2">
+          <Link href={course.path} className="hover:text-teal-700 hover:underline underline-offset-4">
+            {course.title}
+          </Link>
+        </h3>
+        <p className="text-slate-500 text-sm mb-4 leading-relaxed flex-1" style={sans}>
           {course.summary}
         </p>
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link
+            href={course.path}
+            className="text-sm font-medium text-teal-700 underline underline-offset-4 hover:text-teal-800"
+            style={sans}
+          >
+            Course details<span className="sr-only">: {course.title}</span>
+          </Link>
+          <PecbBrochureLink course={course} />
+        </div>
         <div className="border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-3">
           <a
             href={course.pecbUrl}
@@ -99,12 +143,18 @@ export function PecbStandardCourseGroups({
                 >
                   <div className="min-w-0">
                     <h4 className="font-semibold text-slate-900">
-                      <span className="sr-only">{course.standard} </span>
-                      {course.level}
+                      <Link
+                        href={course.path}
+                        className="hover:text-teal-700 hover:underline underline-offset-4"
+                      >
+                        <span className="sr-only">PECB {course.standard} </span>
+                        {course.level}
+                      </Link>
                     </h4>
                     <p className="text-sm text-slate-500" style={sans}>
                       {PECB_LEVEL_BLURB[course.level]}
                     </p>
+                    <PecbBrochureLink course={course} className="mt-1" />
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
                     <a

@@ -15,9 +15,12 @@ const WHATSAPP = `${CONTACT.whatsapp}?text=${encodeURIComponent(
 export default function PecbEnrolSection({
   heading = "Get enrolled",
   lead,
+  defaultCourse,
 }: {
   heading?: string;
   lead: string;
+  /** Course slug to preselect, e.g. on that course's own page. */
+  defaultCourse?: string;
 }) {
   return (
     <section
@@ -62,7 +65,7 @@ export default function PecbEnrolSection({
           </ul>
         </div>
         <div className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5 sm:p-8 shadow-sm">
-          <PecbEnrolForm />
+          <PecbEnrolForm defaultCourse={defaultCourse} />
         </div>
       </div>
     </section>
