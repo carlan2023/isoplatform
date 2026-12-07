@@ -22,6 +22,9 @@ const PAGE_FILES = [
   "app/components/PecbCourseCards.tsx",
   "app/components/PecbEnrolForm.tsx",
   "app/components/PecbEnrolSection.tsx",
+  "app/pecb-training-uganda/[slug]/page.tsx",
+  "app/pecb-training-uganda/brochures/page.tsx",
+  "lib/pecb-course-page.ts",
 ];
 
 const FORBIDDEN = [
@@ -48,7 +51,7 @@ describe("PECB partner page", () => {
   it("publishes the draft URL, title, description and trademark notice", () => {
     expect(PECB_TRAINING_PATH).toBe("/pecb-training-uganda");
     expect(PECB_META_TITLE).toBe(
-      "PECB Training in Uganda, Africa & Middle East | NAM QMS",
+      "PECB Training Courses, Exam & Certification in Uganda | NAM QMS",
     );
     expect(PECB_META_DESCRIPTION).toContain("PECB training partner");
     expect(PECB_META_DESCRIPTION).toContain("Get enrolled");
@@ -67,7 +70,7 @@ describe("PECB partner page", () => {
     expect(text).toMatch(/Pricing is by quote/);
     expect(text).toMatch(/does not certify or accredit/);
     expect(text).toMatch(/Exams and certification are run by PECB/);
-    expect(PECB_FAQS).toHaveLength(9);
+    expect(PECB_FAQS).toHaveLength(15);
     expect(text).not.toMatch(/\u2014/);
   });
 

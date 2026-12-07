@@ -15,6 +15,9 @@ function copyOf(path: string): string {
 const TRAINING_PAGES = [
   "app/page.tsx",
   "app/pecb-training-uganda/page.tsx",
+  "app/pecb-training-uganda/[slug]/page.tsx",
+  "app/pecb-training-uganda/brochures/page.tsx",
+  "lib/pecb-course-page.ts",
   "app/internal-audit-training/page.tsx",
   "app/internal-auditor-courses/page.tsx",
   "app/courses/[id]/page.tsx",
