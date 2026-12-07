@@ -145,7 +145,7 @@ export default async function PecbCoursePage({ params }: Props) {
               size="lg"
               ariaLabel={`Get enrolled: ${course.title}`}
             />
-            <PecbBrochureLink course={course} visibleTitle className="text-base" />
+            <PecbBrochureLink course={course} visibleTitle size="base" />
             <a
               href={course.pecbUrl}
               target="_blank"

@@ -15,9 +15,11 @@ export function PecbBrochureLink({
   course,
   className = "",
   visibleTitle = false,
+  size = "sm",
 }: {
   course: Pick<PecbCourse, "title" | "brochure">;
   className?: string;
+  size?: "sm" | "base";
   /** Show the course name in the visible text, not only to screen readers. */
   visibleTitle?: boolean;
 }) {
@@ -26,10 +28,10 @@ export function PecbBrochureLink({
     <a
       href={course.brochure}
       type="application/pdf"
-      className={`inline-flex items-center gap-1 text-sm font-medium text-teal-700 underline underline-offset-4 hover:text-teal-800 ${className}`}
+      className={`inline-flex items-center gap-1 ${size === "base" ? "text-base" : "text-sm"} font-medium text-teal-700 underline underline-offset-4 hover:text-teal-800 ${className}`}
       style={sans}
     >
-      <FileDown size={13} aria-hidden="true" />
+      <FileDown size={size === "base" ? 14 : 13} aria-hidden="true" />
       <span>
         Download{" "}
         <span className={visibleTitle ? undefined : "sr-only"}>{course.title} </span>
