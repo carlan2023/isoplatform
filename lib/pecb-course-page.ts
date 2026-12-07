@@ -35,8 +35,16 @@ export function pecbCoursePageCopy(course: PecbCourse): PecbCoursePageCopy {
     ? `After the training course you sit the PECB ${title} exam. The PECB brochure gives the course as ${facts.courseDuration} and the exam as ${facts.examDuration}. PECB runs the exam under its own Examination Rules and Policies, and NAM QMS guides you through the exam steps.`
     : `After the training course you sit the PECB ${title} exam. PECB runs the exam under its own Examination Rules and Policies, and NAM QMS guides you through the exam steps. See the course on pecb.com for the exam details.`;
 
+  // Foundation and Transition brochures list one credential; the others grade several by experience.
+  const singleCredential = course.level === "Foundation" || course.level === "Transition";
+  const credentialChoice = facts
+    ? singleCredential
+      ? `the "${facts.credential}" credential`
+      : `the "${facts.credential}" credential, or another credential in the brochure that matches your experience`
+    : "";
+
   const certificationBody = facts
-    ? `After you pass the exam, you can apply to PECB for the "${facts.credential}" credential. PECB issues the certificate once you meet the requirements of the credential you apply for, as set out in the brochure. The course also earns an attestation of course completion worth ${facts.cpdCredits} CPD credits.`
+    ? `After you pass the exam, you can apply to PECB for ${credentialChoice}. PECB issues the certificate once you meet the requirements of the credential you apply for, as set out in the brochure. The course also earns an attestation of course completion worth ${facts.cpdCredits} CPD credits.`
     : `After you pass the exam, you can apply to PECB for the matching ${title} credential. PECB sets the requirements for each credential and issues the certificate once you meet them.`;
 
   const faqs: PecbCourseFaq[] = [];
@@ -50,7 +58,7 @@ export function pecbCoursePageCopy(course: PecbCourse): PecbCoursePageCopy {
     {
       q: `How do I get the PECB ${title} certification?`,
       a: facts
-        ? `Attend the course, pass the PECB exam, then apply to PECB for the "${facts.credential}" credential. PECB issues the certificate once you meet the credential's requirements.`
+        ? `Attend the course, pass the PECB exam, then apply to PECB for ${credentialChoice}. PECB issues the certificate once you meet the credential's requirements.`
         : `Attend the course, pass the PECB exam, then apply to PECB for the credential. PECB sets the requirements and issues the certificate.`,
     },
     {
