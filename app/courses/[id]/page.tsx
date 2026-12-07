@@ -115,15 +115,16 @@ export async function generateMetadata({
     const title = `${course.title}: PECB Training in Uganda`;
     const description = `PECB-certified ${standard} training delivered by NAM QMS, a PECB training partner, in Kampala and live online. Get enrolled and we will confirm dates and a quote.`;
     // The PECB course page carries the same course, so it is the canonical URL.
-    const pecbPage = pecbLeadAuditorFor(`${course.standard ?? ""} ${course.title}`);
+    const canonical =
+      pecbLeadAuditorFor(`${course.standard ?? ""} ${course.title}`)?.path ?? path;
     return {
       title,
       description,
-      alternates: { canonical: pecbPage?.path ?? path },
+      alternates: { canonical },
       openGraph: {
         title: `${title} | ${SITE_NAME}`,
         description,
-        url: abs(path),
+        url: abs(canonical),
         siteName: SITE_NAME,
         type: "website",
         images: [ogImageMetadata],

@@ -186,7 +186,9 @@ describe("PECB discoverability", () => {
 
   it("points legacy lead auditor pages at the PECB course page", () => {
     const legacy = source("app/courses/[id]/page.tsx");
-    expect(legacy).toContain("canonical: pecbPage?.path ?? path");
+    expect(legacy).toContain("pecbLeadAuditorFor(`${course.standard ?? \"\"} ${course.title}`)?.path ?? path");
+    expect(legacy).toContain("alternates: { canonical }");
+    expect(legacy).toContain("url: abs(canonical)");
     expect(legacy).toContain("leadCourse.path");
   });
 });
