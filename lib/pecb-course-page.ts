@@ -28,8 +28,8 @@ export type PecbCoursePageCopy = {
 export function pecbCoursePageCopy(course: PecbCourse): PecbCoursePageCopy {
   const { title, facts } = course;
   const metaDescription = facts
-    ? `PECB ${title} course in Kampala and live online: ${facts.courseDuration} of training and a ${facts.examDuration} PECB exam. Delivered by NAM QMS, a PECB training partner. Get enrolled.`
-    : `PECB ${title} training in Kampala and live online, delivered by NAM QMS, a PECB training partner. PECB exam and certification. Get enrolled for dates and a quote.`;
+    ? `PECB ${title} course in Kampala and online: ${facts.courseDuration}, ${facts.examDuration} PECB exam, brochure (PDF). NAM QMS is a PECB training partner.`
+    : `PECB ${title} course in Kampala and online with NAM QMS, a PECB training partner. PECB exam and certification. Get enrolled.`;
 
   const examBody = facts
     ? `After the training course you sit the PECB ${title} exam. The PECB brochure gives the course as ${facts.courseDuration} and the exam as ${facts.examDuration}. PECB runs the exam under its own Examination Rules and Policies, and NAM QMS guides you through the exam steps.`

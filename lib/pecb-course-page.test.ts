@@ -43,7 +43,7 @@ describe("PECB course pages", () => {
       expect(copy.h1).toBe(`PECB ${course.title} course in Uganda`);
       expect(copy.metaDescription).toContain(`PECB ${course.title}`);
       expect(copy.metaDescription).toContain("PECB training partner");
-      expect(copy.metaDescription.length, course.slug).toBeLessThanOrEqual(200);
+      expect(copy.metaDescription.length, course.slug).toBeLessThanOrEqual(160);
       titles.add(copy.metaTitle);
       h1s.add(copy.h1);
     }
