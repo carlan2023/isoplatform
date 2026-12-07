@@ -902,7 +902,7 @@ export function pecbCourseJsonLd(item: PecbCourse) {
     name: `PECB ${item.title}`,
     description: item.summary,
     url: abs(item.path),
-    sameAs: item.pecbUrl,
+    isBasedOn: item.pecbUrl,
     inLanguage: "en",
     provider: PROVIDER,
     ...(facts
@@ -939,7 +939,7 @@ export function pecbCourseListJsonLd() {
         name: `PECB ${item.title}`,
         description: item.summary,
         url: abs(item.path),
-        sameAs: item.pecbUrl,
+        isBasedOn: item.pecbUrl,
         provider: PROVIDER,
       },
     })),

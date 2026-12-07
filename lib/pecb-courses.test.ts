@@ -164,6 +164,8 @@ describe("PECB course list", () => {
     expect(json).not.toMatch(/offers|price|UGX/i);
     expect(json).not.toContain("#courses");
     expect(json).toContain("NAM QMS");
+    expect(ld.itemListElement[0].item.isBasedOn).toBe(PECB_COURSES[0].pecbUrl);
+    expect(ld.itemListElement[0].item).not.toHaveProperty("sameAs");
   });
 
   it("publishes per-course structured data with brochure facts", () => {
@@ -174,6 +176,10 @@ describe("PECB course list", () => {
     );
     expect(ld.educationalCredentialAwarded).toBe("PECB Certified ISO 9001 Lead Auditor");
     expect(ld.timeRequired).toBe("P5D");
+    expect(ld.isBasedOn).toBe(
+      "https://pecb.com/en/education-and-certification-for-individuals/iso-9001/iso-9001-lead-auditor",
+    );
+    expect(ld).not.toHaveProperty("sameAs");
     expect(ld.subjectOf?.url).toBe(
       "https://www.amqualitysystems.com/brochures/pecb/iso-9001-lead-auditor.pdf",
     );
