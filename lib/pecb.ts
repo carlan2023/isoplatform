@@ -9,7 +9,7 @@ export const PECB_META_TITLE =
   "PECB Training Courses, Exam & Certification in Uganda | NAM QMS";
 
 export const PECB_META_DESCRIPTION =
-  "PECB training in Uganda by NAM QMS, a PECB training partner: ISO Lead Auditor, Lead Implementer and Foundation courses, PECB exam and certification. Get enrolled.";
+  "PECB training in Uganda by NAM QMS, a PECB training partner: Lead Auditor, Lead Implementer and Foundation courses, PECB exam and certification. Get enrolled.";
 
 export const PECB_HEADING =
   "PECB Training in Uganda, Africa and the Middle East";
