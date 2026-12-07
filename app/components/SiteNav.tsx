@@ -6,7 +6,12 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
-import { PECB_COURSES_HREF, pecbEnrolHref } from "@/lib/pecb-courses";
+import {
+  PECB_BROCHURES_PATH,
+  PECB_COURSES_HREF,
+  PECB_EXAM_HREF,
+  pecbEnrolHref,
+} from "@/lib/pecb-courses";
 import { SITE_NAME } from "@/lib/site";
 import { UGANDA_ISO_HUB_PATH } from "@/lib/uganda-paths";
 
@@ -25,6 +30,8 @@ const NAV_AFTER = [{ label: "Why Us", href: "/#why" }] as const;
 const TRAINING_LINKS = [
   { label: "PECB Training", href: PECB_TRAINING_PATH },
   { label: "PECB courses", href: PECB_COURSES_HREF },
+  { label: "PECB exam and certification", href: PECB_EXAM_HREF },
+  { label: "PECB course brochures", href: PECB_BROCHURES_PATH },
   { label: "Get enrolled", href: pecbEnrolHref() },
   { label: "Internal Audit Training", href: "/internal-audit-training" },
 ] as const;
@@ -33,7 +40,8 @@ function onTrainingSection(pathname: string) {
   return (
     pathname === "/internal-audit-training" ||
     pathname === "/internal-auditor-courses" ||
-    pathname === PECB_TRAINING_PATH
+    pathname === PECB_TRAINING_PATH ||
+    pathname.startsWith(`${PECB_TRAINING_PATH}/`)
   );
 }
 

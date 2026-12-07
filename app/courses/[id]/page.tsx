@@ -28,7 +28,11 @@ import { courseJsonLd, jsonLdHtml } from "@/lib/seo";
 import InstructorContact from "@/app/components/InstructorContact";
 import GetEnrolledButton from "@/app/components/GetEnrolledButton";
 import { PecbCourseCard } from "@/app/components/PecbCourseCards";
-import { PECB_COURSES_HREF, pecbCoursesForStandard } from "@/lib/pecb-courses";
+import {
+  PECB_COURSES_HREF,
+  pecbCoursesForStandard,
+  pecbLeadAuditorFor,
+} from "@/lib/pecb-courses";
 import { showTrainingPrices } from "@/lib/training-display";
 import {
   INDIVIDUAL_PRICE,
@@ -110,10 +114,12 @@ export async function generateMetadata({
     const standard = course.standard ?? "ISO";
     const title = `${course.title}: PECB Training in Uganda`;
     const description = `PECB-certified ${standard} training delivered by NAM QMS, a PECB training partner, in Kampala and live online. Get enrolled and we will confirm dates and a quote.`;
+    // The PECB course page carries the same course, so it is the canonical URL.
+    const pecbPage = pecbLeadAuditorFor(`${course.standard ?? ""} ${course.title}`);
     return {
       title,
       description,
-      alternates: { canonical: path },
+      alternates: { canonical: pecbPage?.path ?? path },
       openGraph: {
         title: `${title} | ${SITE_NAME}`,
         description,
@@ -392,6 +398,9 @@ function PecbCourseView({ course }: { course: Course }) {
   const pecbCourses = pecbCoursesForStandard(
     `${course.standard ?? ""} ${course.title}`,
   );
+  const leadCourse = pecbCourses.find(
+    (item) => item.level === "Lead Auditor" || item.level === "Lead Assessor",
+  );
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -441,6 +450,19 @@ function PecbCourseView({ course }: { course: Course }) {
             below and get enrolled. We will confirm the next dates, the format
             and a quote. Exams and certification are run by PECB.
           </p>
+          {leadCourse && (
+            <p className="text-slate-600 leading-relaxed mb-4" style={sans}>
+              Full course details, the PECB exam and the official brochure:{" "}
+              <Link
+                href={leadCourse.path}
+                className="font-medium underline underline-offset-2"
+                style={{ color: "#0f766e" }}
+              >
+                PECB {leadCourse.title} course in Uganda
+              </Link>
+              .
+            </p>
+          )}
           <p className="text-sm text-slate-600 leading-relaxed mb-8" style={sans}>
             Training on this page is for individuals. Implementation is for
             organisations:{" "}
@@ -483,7 +505,7 @@ function PecbCourseView({ course }: { course: Course }) {
               quote.
             </p>
             <GetEnrolledButton
-              course={pecbCourses.find((item) => item.level === "Lead Auditor")?.slug}
+              course={leadCourse?.slug}
               className="w-full"
             />
           </div>

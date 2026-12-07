@@ -9,7 +9,12 @@ import {
   Youtube,
 } from "lucide-react";
 import { PECB_TRAINING_PATH } from "@/lib/pecb";
-import { PECB_COURSES_HREF, pecbEnrolHref } from "@/lib/pecb-courses";
+import {
+  PECB_BROCHURES_PATH,
+  PECB_COURSES_HREF,
+  PECB_EXAM_HREF,
+  pecbEnrolHref,
+} from "@/lib/pecb-courses";
 import { SITE_NAME, LEGAL_NAME, CONTACT, SOCIALS } from "@/lib/site";
 import { UGANDA_ISO_PAGES } from "@/lib/uganda-iso";
 
@@ -21,6 +26,8 @@ const QUICK_LINKS = [
   { label: "Apply for Certification", href: "/apply" },
   { label: "PECB Training", href: PECB_TRAINING_PATH },
   { label: "PECB Courses", href: PECB_COURSES_HREF },
+  { label: "PECB Exam & Certification", href: PECB_EXAM_HREF },
+  { label: "PECB Course Brochures", href: PECB_BROCHURES_PATH },
   { label: "Get Enrolled", href: pecbEnrolHref() },
   { label: "Internal Audit Training", href: "/internal-audit-training" },
   { label: "ISO 27001", href: "/certifications/iso-27001" },
