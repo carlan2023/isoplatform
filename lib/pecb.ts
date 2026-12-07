@@ -131,7 +131,7 @@ export const PECB_FAQS = [
   },
   {
     q: "Which PECB courses can I enrol on?",
-    a: "Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001, ISO/IEC 42001, ISO 13485, ISO 22301 and ISO 18788. Foundation, Lead Implementer and Lead Assessor courses for ISO/IEC 17025. Lead Implementer and Lead Auditor courses for ISO/IEC 20000 and ISO/IEC 27701. ISO 37001 Foundation, Lead Implementer and Transition. ISO 31000 Foundation, Risk Manager and Lead Risk Manager. ISO/TS 31050 Emerging Risks Manager, ISO 21502 Lead Project Manager, ISO 9001 Transition and ISO/IEC 27001:2022 Transition. Each course has its own page and links to its official page on pecb.com. For another standard, choose Other in the enrolment form.",
+    a: "Foundation, Lead Implementer and Lead Auditor courses for ISO 9001, ISO 14001, ISO 45001, ISO 22000, ISO/IEC 27001, ISO/IEC 42001, ISO 13485, ISO 22301 and ISO 18788. Foundation, Lead Implementer and Lead Assessor courses for ISO/IEC 17025. Lead Implementer and Lead Auditor courses for ISO/IEC 20000 and ISO/IEC 27701. ISO 37001 Foundation, Lead Implementer and ISO 37001:2025 Transition. ISO 31000 Foundation, Risk Manager and Lead Risk Manager. ISO/TS 31050 Emerging Risks Manager, ISO 21502 Lead Project Manager, ISO 9001:2026 Transition and ISO/IEC 27001:2022 Transition. Each course has its own page and links to its official page on pecb.com. For another standard, choose Other in the enrolment form.",
   },
   {
     q: "Is NAM QMS a PECB authorized training partner?",
