@@ -39,7 +39,10 @@ describe("PECB course pages", () => {
     const h1s = new Set<string>();
     for (const course of PECB_COURSES) {
       const copy = pecbCoursePageCopy(course);
-      expect(copy.metaTitle).toBe(`PECB ${course.title} Training in Uganda | NAM QMS`);
+      expect(copy.metaTitle).toMatch(
+        new RegExp(`^PECB ${course.title.replace(/[/:.]/g, "\\$&")} Training in Uganda( \\| NAM QMS)?$`),
+      );
+      expect(copy.metaTitle.length, course.slug).toBeLessThanOrEqual(60);
       expect(copy.h1).toBe(`PECB ${course.title} course in Uganda`);
       expect(copy.metaDescription).toContain(`PECB ${course.title}`);
       expect(copy.metaDescription).toContain("PECB training partner");

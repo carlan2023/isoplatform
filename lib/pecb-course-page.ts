@@ -75,8 +75,12 @@ export function pecbCoursePageCopy(course: PecbCourse): PecbCoursePageCopy {
     });
   }
 
+  const baseTitle = `PECB ${title} Training in Uganda`;
+  const brandedTitle = `${baseTitle} | ${SITE_NAME}`;
+
   return {
-    metaTitle: `PECB ${title} Training in Uganda | ${SITE_NAME}`,
+    // Search results truncate titles past about 60 characters.
+    metaTitle: brandedTitle.length <= 60 ? brandedTitle : baseTitle,
     metaDescription,
     h1: `PECB ${title} course in Uganda`,
     intro: `NAM QMS is a PECB training partner and delivers the PECB ${title} course as PECB-certified training, in the classroom in Kampala and live online. Exams and certification are run by PECB.`,
